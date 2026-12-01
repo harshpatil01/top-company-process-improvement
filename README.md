@@ -1,30 +1,52 @@
-# Top Company Process Improvement
+# Process Improvement Explorer
 
-Build a polished, responsive interactive demo for my M.Sc. project. Use the two attached BPMN XML files as the actual as-is and final models. Project context: University Project (SRH Hamburg), November 2023–January 2024; rebuilt as an interactive demo in 2026. This is a learning project, not a business deployment.
+An interactive walkthrough of an M.Sc. university project: explore an order process, review issues recorded by department, and compare the original and final BPMN models.
 
-The demo should let recruiters understand the process improvement quickly and technical reviewers inspect both models. Show the as-is and final BPMN diagrams side by side with zoom/fit controls, plus a searchable/filterable list of issues from my project workbook. Selecting an issue should highlight a BPMN lane only when its label is an exact, defensible match; otherwise explain that the mapping needs review. Do not claim that the final model resolved the issues or invent metrics/results. Include an explicit note that lane matches are based on department labels and should be validated. Use these issue notes as written (minor grammar cleanup is fine): Production Control: lead time was confirmed using standard days instead of checking internally and getting approval for enough time. Engineering: BOM preparation took two weeks while technical aspects were discussed with Production Control. Purchasing: new suppliers had long lead times; the notes call for a more proactive process. QA: quality release took 3–5 days; the notes emphasize maintaining quality. Incoming goods: parts from new suppliers required incoming inspection, adding about one week to delivery. Production: employee absences were associated with delays up to two weeks. Assembly: inspection system was down; the notes emphasize keeping quality on specification. Warehousing: ERP process did not receive order, creating risk of delays or missed work. Shipping: shipping depended on warehousing for order details, with ERP issues delaying goods. Finance: the notes propose doing the credit check after shipping and before invoice generation. Accountant: payment and purchasing steps depended on Sales generating an invoice. HR: the notes describe a lack of proactive cover for employee absences.
+**Live demo:** [Open the Process Improvement Explorer](https://top-company-process-improvement.lovable.app)
 
-Keep the design calm and professional, accessible, and mobile-friendly. Add a clear source-data note and say no business performance result is asserted. Do not use any course slides or paid case-study files. Save the two model files in the app and make the diagram viewers work from those files. Do not connect any database or add login. Do not publish the app yet; return a preview so I can check the build first. Connect it to my GitHub if Lovable offers the standard GitHub integration, but do not publish the GitHub repo yet.
+## Project context
 
-This project was built with [Lovable](https://lovable.dev).
+- **Context:** University Project (SRH Hamburg)
+- **Original project dates:** November 2023–January 2024
+- **Rebuild:** Rebuilt as an interactive demo in 2026
+- **Project type:** Learning demo; not a business deployment
 
-**Live app**: https://top-company-process-improvement.lovable.app
+The project models an order process and records reported bottlenecks across departments. The demo presents the two BPMN models side by side and lets readers inspect the workbook notes alongside them.
 
-## Build with Lovable
+## Explore the demo
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/91c4d385-d974-4951-8d21-0198de6466bd).
+- Compare the as-is and final BPMN models.
+- Select a department to inspect matching lanes in either model.
+- Search and filter the 12 project issue notes.
+- Open the technical details to review the matching rule and model structure.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Lane matches rely on department labels. The demo highlights exact matches and marks uncertain matches for review. A match does not establish that an issue was resolved.
 
-## Development
+## Technology
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+React, TypeScript, TanStack Start, Vite, BPMN.js, Tailwind CSS, and Vitest.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+## Run locally
+
+Requires Node.js and npm.
+
+```bash
+npm install
 npm run dev
 ```
+
+Open the local URL printed by Vite.
+
+## Source material and limitations
+
+The BPMN models and issue notes come from my own SRH Hamburg project materials. No course slides, paid case-study files, employer code, or employer data are included.
+
+The interactive rebuild was created with Lovable and AI assistance. It makes the models easier to inspect; it does not calculate process performance or claim verified improvement results. Department-to-lane mapping is based on labels and should be validated.
+
+## What this project demonstrates
+
+Process mapping, organizing qualitative bottleneck notes, building an interactive comparison, and documenting where the evidence does not support a definitive match.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
