@@ -4,7 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import type { LaneMapping } from "@/lib/bpmn-model";
 import type { Issue } from "@/lib/issues";
 import { MODEL_SOURCES } from "@/lib/models";
-import { MatchBadge } from "./match-badge";
+import { MatchStatus } from "./match-badge";
 import type { IssueMappings } from "./types";
 
 function MappingExplanation({ mapping, department }: { mapping: LaneMapping; department: string }) {
@@ -82,25 +82,27 @@ export function SelectionSummary({
 }) {
   if (!issue) {
     return (
-      <div className="rounded-md border border-dashed bg-card p-4 text-sm text-muted-foreground">
-        No issue selected. Pick one from the list to highlight its department lane where an exact
-        label match exists.
+      <div
+        aria-live="polite"
+        className="rounded-md border border-dashed bg-card px-4 py-3 text-sm text-muted-foreground"
+      >
+        No department selected. The full models are shown. Pick a department to highlight its lane
+        where an exact label match exists.
       </div>
     );
   }
   return (
-    <div className="rounded-md border bg-card p-4">
+    <div aria-live="polite" className="rounded-md border bg-card p-4 sm:p-5">
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Selected issue
+        Workbook note · {issue.department}
       </p>
-      <h3 className="mt-0.5 text-lg font-semibold">{issue.department}</h3>
-      <p className="mt-1 text-sm">{issue.note}</p>
+      <p className="mt-1 max-w-3xl text-base text-ink-strong">{issue.note}</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {MODEL_SOURCES.map((source) => {
           const mapping = mappings?.[source.key];
           return (
             <div key={source.key} className="min-w-0 space-y-2">
-              <MatchBadge mapping={mapping} label={source.title} />
+              <MatchStatus mapping={mapping} label={source.title} className="text-sm" />
               {mapping && <MappingExplanation mapping={mapping} department={issue.department} />}
             </div>
           );

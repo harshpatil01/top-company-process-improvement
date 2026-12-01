@@ -37,3 +37,5 @@ use the editor.
 - Plain mouse-wheel scrolling is left to the page (bpmn-js zoomScroll disabled); Ctrl/⌘+wheel zooms, touch pan/pinch only in full-screen view, so the page never gets trapped.
 - Filters and the selected issue live in URL search params (`q`, `match`, `issue`) on `/`, validated by passing the zod 4 schema straight to validateSearch (zod-adapter infers `{}` with zod 4).
 - No database or sign-in: the demo is static by design.
+- Page order on `/` is fixed: context/purpose hero, then `#compare` (department picker + both viewers), then `#issues` (workbook notes), then `#technical` (folded accordion); recruiters must get the point before scrolling, reviewers find detail last.
+- Amber (`--lane-highlight`) is reserved for the highlighted lane; match/review statuses use quiet icon + text, not filled badges.

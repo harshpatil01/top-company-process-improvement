@@ -243,7 +243,7 @@ export default function BpmnViewer({ xml, title, highlightLaneIds }: Props) {
         "isolate flex flex-col overflow-hidden bg-card",
         expanded
           ? "fixed inset-0 z-50 p-2 sm:p-4"
-          : "relative h-[380px] rounded-md border sm:h-[460px] xl:h-[540px]",
+          : "relative h-[380px] rounded-md border sm:h-[460px] xl:h-[560px]",
       )}
       role={expanded ? "dialog" : undefined}
       aria-modal={expanded ? true : undefined}
@@ -326,9 +326,11 @@ export default function BpmnViewer({ xml, title, highlightLaneIds }: Props) {
           </div>
         )}
       </div>
-      <p id={hintId} className="border-t bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground">
-        Drag to pan · Ctrl/⌘ + scroll or pinch to zoom · Keyboard: arrows pan, + / − zoom, 0 fits.
-        {!expanded && " On touch screens, open full screen to pan and pinch."}
+      <p id={hintId} className="border-t bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground">
+        Drag to pan · Ctrl/⌘ + scroll to zoom
+        <span className="hidden sm:inline"> · Arrow keys pan, + / − zoom, 0 fits</span>
+        <span className="sr-only sm:hidden">. Arrow keys pan, plus and minus zoom, 0 fits.</span>
+        {!expanded && <span className="sm:hidden"> · Full screen for touch pan and pinch</span>}
       </p>
     </div>
   );

@@ -2,11 +2,14 @@ import { useMemo, useRef } from "react";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useQueries } from "@tanstack/react-query";
 import { z } from "zod";
-import { FileCode2, GraduationCap, Info, ListChecks, Workflow } from "lucide-react";
+import { ArrowDown, Info } from "lucide-react";
 
-import { IssuePanel } from "@/components/demo/issue-panel";
+import { DepartmentPicker } from "@/components/demo/department-picker";
+import { IssueNotes } from "@/components/demo/issue-notes";
 import { ModelPanel } from "@/components/demo/model-panel";
+import { SectionHeading } from "@/components/demo/section-heading";
 import { SelectionSummary } from "@/components/demo/selection-summary";
+import { TechnicalDetails } from "@/components/demo/technical-details";
 import type { IssueMappings, LoadedModel, MatchFilter } from "@/components/demo/types";
 import { mapLabelToLanes } from "@/lib/bpmn-model";
 import { ISSUES } from "@/lib/issues";
@@ -20,9 +23,9 @@ const searchSchema = z.object({
   issue: z.string().default("").catch(""),
 });
 
-const TITLE = "BPMN Process Redesign Demo · M.Sc. Project, SRH Hamburg";
+const TITLE = "Process Improvement Explorer · University Project (SRH Hamburg)";
 const DESCRIPTION =
-  "Interactive comparison of an as-is and a final BPMN process model from an M.Sc. university project, with a searchable issue list and exact department-lane matching.";
+  "An M.Sc. university project rebuilt as an interactive demo: an order process mapped in BPMN, issues recorded by department, and a redesigned model shown side by side.";
 
 export const Route = createFileRoute("/")({
   // zod 4 is a Standard Schema, so the router accepts it directly.
@@ -41,10 +44,40 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const DEMONSTRATES = [
+  {
+    title: "Process mapping",
+    text: "An as-is BPMN model of how a customer order moved through sales, operations, logistics and administration, including the customer, supplier and transport partner.",
+  },
+  {
+    title: "Bottleneck identification",
+    text: "Twelve workbook notes, one per department, recording where work waited: lead times, inspections, staff absences and ERP handoffs.",
+  },
+  {
+    title: "BPMN-based redesign",
+    text: "A final BPMN model of the redesigned process, shown next to the as-is model so the two can be compared directly.",
+  },
+];
+
+const SKILLS = [
+  {
+    title: "BPMN 2.0 modelling",
+    text: "Pools, lanes, gateways, message flows and collapsed sub-processes, built in Camunda Modeler.",
+  },
+  {
+    title: "From notes to traceable issues",
+    text: "Structuring qualitative notes by department so each one can be traced back to the model.",
+  },
+  {
+    title: "Keeping claims to the evidence",
+    text: "Notes are linked to lanes only where the labels agree exactly; everything else is flagged for review.",
+  },
+];
+
 function Index() {
   const { q, match: rawMatch, issue: issueId } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const summaryRef = useRef<HTMLDivElement>(null);
+  const compareRef = useRef<HTMLElement>(null);
   const match: MatchFilter = rawMatch === "exact" || rawMatch === "review" ? rawMatch : "all";
 
   const queries = useQueries({ queries: MODEL_SOURCES.map((s) => modelQueryOptions(s)) });
@@ -87,154 +120,253 @@ function Index() {
   const setSearch = (patch: Partial<typeof searchDefaults>, replace = false) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace, resetScroll: false });
 
-  const onSelect = (id: string) => {
-    setSearch({ issue: id === issueId ? "" : id });
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      requestAnimationFrame(() =>
-        summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      );
-    }
+  // Picking from the issue notes below jumps back up to the comparison so the result is visible.
+  const selectFromNotes = (id: string) => {
+    const next = id === issueId ? "" : id;
+    setSearch({ issue: next });
+    if (!next) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() =>
+      compareRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }),
+    );
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b bg-card">
-        <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6 lg:py-10">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-            <GraduationCap className="size-4 text-primary" aria-hidden />
-            <span>M.Sc. university project · SRH Hamburg</span>
-            <span aria-hidden>·</span>
-            <span>November 2023 – January 2024</span>
-            <span aria-hidden>·</span>
-            <span>Rebuilt as an interactive demo in 2026</span>
-          </p>
-          <h1 className="mt-3 max-w-3xl text-3xl leading-tight font-semibold sm:text-4xl">
-            From as-is to final: an order process modelled in BPMN
-          </h1>
-          <p className="mt-3 max-w-3xl text-base text-muted-foreground">
-            A learning project, not a business deployment. Compare the two process models from the
-            project side by side and see where each issue from the project workbook sits by
-            department.
-          </p>
+      <a
+        href="#compare"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+      >
+        Skip to the model comparison
+      </a>
 
-          <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="border-b bg-card/70">
+        <nav
+          aria-label="Page sections"
+          className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
+        >
+          <span className="font-serif text-base font-semibold text-ink-strong">
+            Process Improvement Explorer
+          </span>
+          <ul className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             {[
-              {
-                icon: Workflow,
-                title: "Two models",
-                text: "The as-is and final BPMN diagrams, rendered from the original model files.",
-              },
-              {
-                icon: ListChecks,
-                title: "Twelve workbook issues",
-                text: "Search or filter the issues recorded per department during the project.",
-              },
-              {
-                icon: FileCode2,
-                title: "Exact lane matching",
-                text: "A lane lights up only when its label equals the issue's department.",
-              },
-            ].map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="flex gap-3 rounded-md border bg-background p-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  <Icon className="size-4" aria-hidden />
-                  <span className="sr-only">Step {i + 1}</span>
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{title}</span>
-                  <span className="block text-sm text-muted-foreground">{text}</span>
-                </span>
+              ["#compare", "Comparison"],
+              ["#issues", "Issue notes"],
+              ["#technical", "Technical details"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  className="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden"
+                >
+                  {label}
+                </a>
               </li>
             ))}
-          </ol>
+          </ul>
+        </nav>
+      </div>
+
+      <header className="border-b bg-card">
+        <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-12 sm:px-6 lg:px-10 lg:pt-14 lg:pb-16">
+          <p className="font-mono text-xs font-medium tracking-[0.14em] text-primary uppercase">
+            University Project (SRH Hamburg)
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Original dates: Nov 2023 – Jan 2024 · Rebuilt as an interactive demo in 2026
+          </p>
+
+          <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
+            <div className="min-w-0">
+              <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-ink-strong sm:text-5xl">
+                Mapping an order process, finding where it slowed down, and redesigning it in BPMN
+              </h1>
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/85">
+                This M.Sc. project documents how a customer order moved through a manufacturing
+                company, from sales and engineering to production, warehousing, shipping and
+                finance. It records where the project notes describe delays and handoff problems,
+                and models a redesigned process in BPMN 2.0.
+              </p>
+              <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
+                A learning project, not a business deployment. The models are compared as drawn; no
+                business performance results are claimed.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a
+                  href="#compare"
+                  className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-hidden"
+                >
+                  Compare the models
+                  <ArrowDown className="size-4" aria-hidden />
+                </a>
+                <a
+                  href="#issues"
+                  className="inline-flex h-10 items-center rounded-md border border-input bg-card px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-hidden"
+                >
+                  Read the issue notes
+                </a>
+              </div>
+            </div>
+
+            <section
+              aria-labelledby="demonstrates-heading"
+              className="min-w-0 lg:border-l lg:pl-10"
+            >
+              <h2
+                id="demonstrates-heading"
+                className="font-sans text-sm font-semibold tracking-wide text-muted-foreground uppercase"
+              >
+                What the project demonstrates
+              </h2>
+              <ol className="mt-4 space-y-5">
+                {DEMONSTRATES.map((item, i) => (
+                  <li key={item.title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3">
+                    <span
+                      className="font-mono text-sm font-medium text-primary tabular-nums"
+                      aria-hidden
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3 className="font-sans text-base font-semibold text-ink-strong">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {item.text}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+
+          <section aria-labelledby="skills-heading" className="mt-12 border-t pt-8">
+            <h2
+              id="skills-heading"
+              className="font-sans text-sm font-semibold tracking-wide text-muted-foreground uppercase"
+            >
+              Skills practised
+            </h2>
+            <ul className="mt-4 grid gap-6 sm:grid-cols-3">
+              {SKILLS.map((s) => (
+                <li key={s.title}>
+                  <h3 className="font-sans text-base font-semibold text-ink-strong">{s.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:py-8">
-        <aside
-          aria-label="Notes on data and interpretation"
-          className="mb-6 grid gap-3 rounded-md border border-review/30 bg-review-soft p-4 text-sm md:grid-cols-3"
+      <main className="mx-auto max-w-[1440px] space-y-20 px-4 py-14 sm:px-6 lg:px-10 lg:py-20">
+        <section
+          id="compare"
+          ref={compareRef}
+          aria-labelledby="compare-heading"
+          className="scroll-mt-4 space-y-6"
         >
-          <NoteItem title="Lane matches need validation">
-            Lane matches are based on department labels only and should be validated. A lane is
-            highlighted only when its name is identical to the department label (letter case
-            included, extra spaces ignored); anything else is marked “needs review”.
-          </NoteItem>
-          <NoteItem title="No results asserted">
-            The demo compares two models. It does not claim the final model resolved any issue, and
-            no business performance result is asserted.
-          </NoteItem>
-          <NoteItem title="Source data">
-            Diagrams are rendered from the two project BPMN files saved in this app. Issue notes
-            come from the author's project workbook, with minor grammar cleanup. No course slides or
-            paid case-study material is used.
-          </NoteItem>
-        </aside>
+          <SectionHeading
+            index="01"
+            label="Interactive comparison"
+            title="The as-is and final models, side by side"
+            id="compare-heading"
+          >
+            Pick a department to see where its lane sits in each model.
+          </SectionHeading>
 
-        <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="lg:sticky lg:top-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:self-start">
-            <IssuePanel
-              issues={filtered}
-              totalCount={ISSUES.length}
-              mappings={mappings}
-              query={q}
-              match={match}
-              selectedId={issueId}
-              mappingsReady={mappingsReady}
-              onQueryChange={(value) => setSearch({ q: value }, true)}
-              onMatchChange={(value) => setSearch({ match: value }, true)}
-              onSelect={onSelect}
-            />
-          </div>
+          <DepartmentPicker
+            issues={ISSUES}
+            selectedId={issueId}
+            onSelect={(id) => setSearch({ issue: id })}
+          />
 
-          <div className="min-w-0 space-y-6">
-            <div ref={summaryRef} className="scroll-mt-4">
-              <SelectionSummary issue={selected} mappings={selectedMappings} />
-            </div>
-            <div className="grid gap-8 xl:grid-cols-2 xl:gap-5">
-              {MODEL_SOURCES.map((source, i) => {
-                const query = queries[i];
-                return (
-                  <ModelPanel
-                    key={source.key}
-                    source={source}
-                    model={loaded[source.key]}
-                    error={query?.error ?? null}
-                    onRetry={() => void query?.refetch()}
-                    mapping={selectedMappings?.[source.key]}
-                    department={selected?.department}
-                  />
-                );
-              })}
-            </div>
+          <p className="flex max-w-3xl gap-2 text-sm text-muted-foreground">
+            <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <span>
+              <strong className="font-medium text-foreground">
+                Lane matches are based on department labels and should be validated.
+              </strong>{" "}
+              A lane is highlighted only when its name is identical to the department label;
+              otherwise the mapping is marked “needs review”.
+            </span>
+          </p>
+
+          <SelectionSummary issue={selected} mappings={selectedMappings} />
+
+          <div className="grid gap-10 xl:grid-cols-2 xl:gap-6">
+            {MODEL_SOURCES.map((source, i) => {
+              const query = queries[i];
+              return (
+                <ModelPanel
+                  key={source.key}
+                  source={source}
+                  model={loaded[source.key]}
+                  error={query?.error ?? null}
+                  onRetry={() => void query?.refetch()}
+                  mapping={selectedMappings?.[source.key]}
+                  department={selected?.department}
+                />
+              );
+            })}
           </div>
-        </div>
+        </section>
+
+        <section id="issues" aria-labelledby="issues-heading" className="scroll-mt-4 space-y-6">
+          <SectionHeading
+            index="02"
+            label="Supporting notes"
+            title="Issues recorded in the project workbook"
+            id="issues-heading"
+          >
+            One note per department, used as written with minor grammar cleanup. Select a note to
+            show it in the comparison above.
+          </SectionHeading>
+          <IssueNotes
+            issues={filtered}
+            totalCount={ISSUES.length}
+            mappings={mappings}
+            query={q}
+            match={match}
+            selectedId={issueId}
+            mappingsReady={mappingsReady}
+            onQueryChange={(value) => setSearch({ q: value }, true)}
+            onMatchChange={(value) => setSearch({ match: value }, true)}
+            onSelect={selectFromNotes}
+          />
+        </section>
+
+        <section
+          id="technical"
+          aria-labelledby="technical-heading"
+          className="scroll-mt-4 space-y-6"
+        >
+          <SectionHeading
+            index="03"
+            label="For technical reviewers"
+            title="Matching rule, model files and lane structure"
+            id="technical-heading"
+          />
+          <TechnicalDetails
+            models={MODEL_SOURCES.map((source) => ({ source, model: loaded[source.key] }))}
+            selectedMappings={selectedMappings}
+          />
+        </section>
       </main>
 
       <footer className="border-t bg-card">
-        <div className="mx-auto max-w-[1600px] space-y-2 px-4 py-6 text-xs text-muted-foreground sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:px-6 lg:px-10">
           <p>
-            Model files: As_Is_Process.bpmn and TPC_Final.bpmn (BPMN 2.0 XML, created in Camunda
-            Modeler during the project). Diagrams are displayed with the open-source bpmn-js viewer.
+            University Project (SRH Hamburg) · Original dates Nov 2023 – Jan 2024 · Rebuilt as an
+            interactive demo in 2026.
           </p>
           <p>
-            Educational demo of an M.Sc. project at SRH Hamburg. No business performance result is
-            asserted.
+            Source data: the project's two BPMN files and the author's workbook notes. No course
+            slides or paid case-study material. No business performance result is asserted.
           </p>
         </div>
       </footer>
-    </div>
-  );
-}
-
-function NoteItem({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-2">
-      <Info className="mt-0.5 size-4 shrink-0 text-review" aria-hidden />
-      <div className="min-w-0">
-        <p className="font-semibold text-foreground">{title}</p>
-        <p className="mt-0.5 text-foreground/80">{children}</p>
-      </div>
     </div>
   );
 }
