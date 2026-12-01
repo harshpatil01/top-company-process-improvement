@@ -8,6 +8,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "bpmn-js/dist/assets/diagram-js.css";
+@import "bpmn-js/dist/assets/bpmn-js.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -30,6 +32,16 @@
  */
 
 @theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-match: var(--match);
+  --color-match-soft: var(--match-soft);
+  --color-review: var(--review);
+  --color-review-soft: var(--review-soft);
+  --color-lane-highlight: var(--lane-highlight);
+  --color-lane-highlight-stroke: var(--lane-highlight-stroke);
+  --color-canvas: var(--canvas);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -73,26 +85,33 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --radius: 0.5rem;
+  --background: oklch(0.982 0.006 85);
+  --foreground: oklch(0.25 0.03 255);
+  --card: oklch(0.997 0.002 85);
+  --card-foreground: oklch(0.25 0.03 255);
+  --popover: oklch(0.997 0.002 85);
+  --popover-foreground: oklch(0.25 0.03 255);
+  --primary: oklch(0.43 0.075 235);
+  --primary-foreground: oklch(0.985 0.004 85);
+  --secondary: oklch(0.945 0.012 85);
+  --secondary-foreground: oklch(0.3 0.03 255);
+  --muted: oklch(0.95 0.008 85);
+  --muted-foreground: oklch(0.47 0.025 255);
+  --accent: oklch(0.94 0.025 235);
+  --accent-foreground: oklch(0.3 0.06 240);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.985 0.003 247.858);
+  --border: oklch(0.89 0.012 85);
+  --input: oklch(0.86 0.014 85);
+  --ring: oklch(0.55 0.08 235);
+  --match: oklch(0.42 0.09 160);
+  --match-soft: oklch(0.95 0.035 160);
+  --review: oklch(0.45 0.1 60);
+  --review-soft: oklch(0.955 0.045 80);
+  --lane-highlight: oklch(0.92 0.085 88);
+  --lane-highlight-stroke: oklch(0.6 0.14 65);
+  --canvas: oklch(1 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -154,3 +173,29 @@
     color: var(--color-foreground);
   }
 }
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+  }
+}
+
+/* BPMN canvas (bpmn-js). Lane highlight overrides the renderer's inline styles. */
+.bpmn-canvas .djs-container {
+  background-color: var(--canvas);
+}
+.bpmn-canvas .djs-element.lane-highlight > .djs-visual > rect {
+  fill: var(--lane-highlight) !important;
+  fill-opacity: 0.9 !important;
+  stroke: var(--lane-highlight-stroke) !important;
+  stroke-width: 3px !important;
+}
+.bpmn-canvas .djs-element.lane-highlight > .djs-visual > text {
+  font-weight: 700 !important;
+}
+
