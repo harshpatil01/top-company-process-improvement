@@ -23,9 +23,9 @@ const searchSchema = z.object({
   issue: z.string().default("").catch(""),
 });
 
-const TITLE = "Process Improvement Explorer · University Project (SRH Hamburg)";
+const TITLE = "TOP Company Case Study · Process Improvement Explorer · SRH Hamburg";
 const DESCRIPTION =
-  "An M.Sc. university project rebuilt as an interactive demo: an order process mapped in BPMN, issues recorded by department, and a redesigned model shown side by side.";
+  "An SRH Hamburg student team case study of a customer-order process, rebuilt with Lovable and AI assistance in 2026. Compare BPMN models and workbook notes; no performance outcome is verified.";
 
 export const Route = createFileRoute("/")({
   // zod 4 is a Standard Schema, so the router accepts it directly.
@@ -173,23 +173,31 @@ function Index() {
             University Project (SRH Hamburg)
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Original dates: Nov 2023 – Jan 2024 · Rebuilt as an interactive demo in 2026
+            Original dates: Nov 2023 – Jan 2024 · SRH Hamburg student team project
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Rebuilt as an interactive demo in 2026 with Lovable and AI assistance
           </p>
 
           <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
             <div className="min-w-0">
               <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-ink-strong sm:text-5xl">
-                Mapping an order process, finding where it slowed down, and redesigning it in BPMN
+                TOP Company Case Study
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/85">
-                This M.Sc. project documents how a customer order moved through a manufacturing
-                company, from sales and engineering to production, warehousing, shipping and
-                finance. It records where the project notes describe delays and handoff problems,
-                and models a redesigned process in BPMN 2.0.
+                An M.Sc. student team project mapping a customer-order process, identifying
+                cross-department bottlenecks and modelling a redesigned workflow in BPMN 2.0.
+              </p>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/85">
+                <strong className="font-semibold text-ink-strong">Project question</strong>{" "}
+                <span className="text-muted-foreground">(reconstructed, not a quotation):</span>{" "}
+                How can TOP Company improve its customer-order process by identifying
+                cross-department bottlenecks and redesigning the workflow to improve cycle time,
+                productivity, cost, and overall efficiency?
               </p>
               <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
                 A learning project, not a business deployment. The models are compared as drawn; no
-                business performance results are claimed.
+                performance outcome is verified.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a
@@ -358,12 +366,18 @@ function Index() {
       <footer className="border-t bg-card">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:px-6 lg:px-10">
           <p>
-            University Project (SRH Hamburg) · Original dates Nov 2023 – Jan 2024 · Rebuilt as an
-            interactive demo in 2026.
+            TOP Company Case Study · University Project (SRH Hamburg) · Original dates Nov 2023 –
+            Jan 2024 · SRH Hamburg student team project. Interactive rebuild in 2026 with Lovable
+            and AI assistance.
           </p>
           <p>
-            Source data: the project's two BPMN files and the author's workbook notes. No course
-            slides or paid case-study material. No business performance result is asserted.
+            Evidence: SRH presentation, project workbook and two BPMN model files. “TOP Company
+            Case Study” is the case label used in the SRH presentation; the available project files
+            do not clarify whether TOP Company is a real company or a pseudonym.
+          </p>
+          <p>
+            No slides, third-party PDFs or paid case files are published here. No business
+            performance result is asserted and no performance outcome is verified.
           </p>
         </div>
       </footer>

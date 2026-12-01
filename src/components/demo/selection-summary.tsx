@@ -97,6 +97,11 @@ export function SelectionSummary({
         Workbook note · {issue.department}
       </p>
       <p className="mt-1 max-w-3xl text-base text-ink-strong">{issue.note}</p>
+      {issue.sourceCaveat && (
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          {issue.sourceCaveat}
+        </p>
+      )}
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {MODEL_SOURCES.map((source) => {
           const mapping = mappings?.[source.key];

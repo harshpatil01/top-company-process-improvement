@@ -3,6 +3,8 @@ export type Issue = {
   /** Department label exactly as recorded in the project workbook. */
   department: string;
   note: string;
+  /** Source conflict shown alongside the workbook note, not behind a disclosure. */
+  sourceCaveat?: string;
   /**
    * Extra wording a reviewer might check (for example an abbreviation's long form).
    * Used only to list lanes for review, never to highlight.
@@ -20,7 +22,9 @@ export const ISSUES: Issue[] = [
   {
     id: "engineering",
     department: "Engineering",
-    note: "BOM preparation took two weeks while technical aspects were discussed with Production Control.",
+    note: "BOM (Bill of Materials) preparation took two weeks while technical aspects were discussed with Production Control.",
+    sourceCaveat:
+      "Source caveat: the project workbook says two weeks; the SRH presentation says six weeks. The duration conflicts across the source files and remains unresolved; neither value is verified as correct.",
   },
   {
     id: "purchasing",

@@ -141,10 +141,33 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
         <AccordionTrigger className="text-base">Sources and viewer</AccordionTrigger>
         <AccordionContent className="max-w-3xl space-y-2 text-sm leading-relaxed">
           <p>
+            Evidence types: SRH presentation, project workbook and two BPMN model files.
+            “TOP Company Case Study” is the case label from the SRH presentation. The available
+            project files do not clarify whether TOP Company is a real company or a pseudonym.
+            The project question above is a reconstruction, not a quotation.
+          </p>
+          <p>
+            The original work was an SRH Hamburg student team project (Nov 2023 – Jan 2024).
+            The 2026 interactive rebuild was created with Lovable and AI assistance.
+          </p>
+          <p>
             Diagrams are rendered directly from the two BPMN 2.0 XML files created in Camunda
             Modeler during the project (As_Is_Process.bpmn and TPC_Final.bpmn), using the
-            open-source bpmn-js viewer. Issue notes come from the author's project workbook, with
-            minor grammar cleanup. No course slides or paid case-study material is used.
+            open-source bpmn-js viewer. All 12 issue notes come from the project workbook, with
+            minor grammar cleanup and BOM expanded as Bill of Materials. The SRH presentation
+            informs the case label and source caveats; no slides, third-party PDFs or paid case
+            files are added or published here.
+          </p>
+          <p>
+            Engineering duration conflict: the workbook records two weeks for BOM preparation;
+            the SRH presentation says six weeks. This remains unresolved, and neither value is
+            verified as correct.
+          </p>
+          <p>
+            No performance outcome is verified. The SRH presentation claims a 75% turnaround-time
+            reduction, but the available materials do not substantiate that claim. It is recorded
+            here only as an unverified source claim, not a demonstrated result. The demo does not
+            establish business adoption, deployment or measured improvements.
           </p>
           <p>
             Viewer controls: drag to pan, Ctrl/⌘ + scroll or trackpad pinch to zoom. With a diagram

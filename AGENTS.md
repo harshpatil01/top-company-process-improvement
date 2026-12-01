@@ -39,3 +39,4 @@ use the editor.
 - No database or sign-in: the demo is static by design.
 - Page order on `/` is fixed: context/purpose hero, then `#compare` (department picker + both viewers), then `#issues` (workbook notes), then `#technical` (folded accordion); recruiters must get the point before scrolling, reviewers find detail last.
 - Amber (`--lane-highlight`) is reserved for the highlighted lane; match/review statuses use quiet icon + text, not filled badges.
+- Store issue-level provenance caveats with the issue data and render them in both the notes and selection summary so source conflicts remain visible in either reading path.

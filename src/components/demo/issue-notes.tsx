@@ -133,6 +133,11 @@ export function IssueNotes({
                   <span className="mt-1.5 block flex-1 text-sm leading-relaxed text-foreground/85">
                     {issue.note}
                   </span>
+                  {issue.sourceCaveat && (
+                    <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
+                      {issue.sourceCaveat}
+                    </span>
+                  )}
                   <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-dashed pt-2.5">
                     <MatchStatus mapping={m?.asIs} label="As-is" />
                     <MatchStatus mapping={m?.final} label="Final" />
