@@ -1,26 +1,50 @@
-# Process Improvement Explorer
+# TOP Company Process Improvement Explorer
 
-An interactive walkthrough of an M.Sc. university project: explore an order process, review issues recorded by department, and compare the original and final BPMN models.
+An interactive walkthrough of an SRH Hamburg Process Management case study: explore the customer-order process, review reported issues by department, and compare the as-is and final BPMN models.
 
 **Live demo:** [Open the Process Improvement Explorer](https://top-company-process-improvement.lovable.app)
 
-## Project context
+## Case study
 
-- **Context:** University Project (SRH Hamburg)
-- **Original project dates:** November 2023–January 2024
-- **Rebuild:** Rebuilt as an interactive demo in 2026
-- **Project type:** Learning demo; not a business deployment
+**University Project (SRH Hamburg)** · Original project dates: November 2023–January 2024
 
-The project models an order process and records reported bottlenecks across departments. The demo presents the two BPMN models side by side and lets readers inspect the workbook notes alongside them.
+The presentation frames the work as a business process analysis of TOP Company. It aims to identify opportunities to improve productivity, cost, cycle time, and overall efficiency in the order process.
 
-## Explore the demo
+**Reconstructed project question (summary, not a verbatim question from the slides):**  
+How can TOP Company improve its customer-order process by identifying cross-department bottlenecks and redesigning the workflow to improve cycle time, productivity, cost, and overall efficiency?
+
+The source files do not clarify whether “TOP Company” is a real company name or a case pseudonym.
+
+## What the demo shows
 
 - Compare the as-is and final BPMN models.
 - Select a department to inspect matching lanes in either model.
 - Search and filter the 12 project issue notes.
-- Open the technical details to review the matching rule and model structure.
+- Review how department labels are matched to BPMN lanes, including uncertain matches.
 
-Lane matches rely on department labels. The demo highlights exact matches and marks uncertain matches for review. A match does not establish that an issue was resolved.
+A lane match is a label-based aid for exploration. It does not show that an issue was resolved or establish a measured process improvement.
+
+## Project and rebuild attribution
+
+The original work was completed as an SRH student team project. This public interactive demo is a 2026 rebuild created with Lovable and AI assistance. It is a learning demo, not a business deployment. The rebuild presents project materials; it does not claim sole authorship of the original team work.
+
+## Evidence and source notes
+
+The demo is based on my project BPMN files and issue workbook, with the original presentation used to check the project framing. Course slides and case-study PDFs are not included.
+
+One source discrepancy remains unresolved: the issue workbook records Engineering BOM preparation as **2 weeks**, while the presentation says **6 weeks**. The demo retains the workbook entry and displays the conflict. The source files do not establish which duration is correct.
+
+The presentation also states a **75% turnaround-time reduction**, but the available materials do not provide supporting calculations or measurement details. This figure is not treated as a verified result. The demo does not calculate process performance or claim verified improvement outcomes.
+
+## Approach and limitations
+
+The interface places the two BPMN models beside the issue notes. Readers can compare the process diagrams and explore possible department-to-lane matches. Matching is based on department labels, so ambiguous cases need review against the original process context.
+
+This rebuild does not validate the process redesign, reconcile inconsistent source figures, or measure cycle time, productivity, or cost. Those require supporting evidence beyond the materials represented here.
+
+## What I learned
+
+This rebuild helped me practice presenting process models interactively, organizing qualitative issue notes, and making source uncertainty visible instead of turning it into an unsupported conclusion.
 
 ## Technology
 
@@ -37,16 +61,8 @@ npm run dev
 
 Open the local URL printed by Vite.
 
-## Source material and limitations
+## Context and licence
 
-The BPMN models and issue notes come from my own SRH Hamburg project materials. No course slides, paid case-study files, employer code, or employer data are included.
-
-The interactive rebuild was created with Lovable and AI assistance. It makes the models easier to inspect; it does not calculate process performance or claim verified improvement results. Department-to-lane mapping is based on labels and should be validated.
-
-## What this project demonstrates
-
-Process mapping, organizing qualitative bottleneck notes, building an interactive comparison, and documenting where the evidence does not support a definitive match.
-
-## License
+Context: University Project (SRH Hamburg); interactive demo rebuilt in 2026 with Lovable and AI assistance. No employer code, employer data, course slides, or paid case-study files are included.
 
 MIT. See [LICENSE](LICENSE).
