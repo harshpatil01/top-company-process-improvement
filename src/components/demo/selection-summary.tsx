@@ -3,6 +3,8 @@ import { ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { LaneMapping } from "@/lib/bpmn-model";
 import type { Issue } from "@/lib/issues";
+import type { LaneChange } from "@/lib/model-comparison";
+import { LaneChangeDetail } from "./lane-change";
 import { MODEL_SOURCES } from "@/lib/models";
 import { MatchStatus } from "./match-badge";
 import type { IssueMappings } from "./types";
@@ -76,9 +78,11 @@ function SimilarNote({ mapping }: { mapping: LaneMapping }) {
 export function SelectionSummary({
   issue,
   mappings,
+  laneChange,
 }: {
   issue: Issue | undefined;
   mappings: IssueMappings | undefined;
+  laneChange: LaneChange | undefined;
 }) {
   if (!issue) {
     return (
@@ -112,6 +116,9 @@ export function SelectionSummary({
             </div>
           );
         })}
+      </div>
+      <div className="mt-4">
+        <LaneChangeDetail change={laneChange} />
       </div>
     </div>
   );

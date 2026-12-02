@@ -81,20 +81,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "BPMN Process Redesign Demo" },
+      { title: "TOP Company Process Improvement" },
       {
         name: "description",
-        content: "Interactive as-is vs. final BPMN model comparison from an M.Sc. project.",
+        content:
+          "SRH Hamburg student team project: as-is and final BPMN models of a customer-order process, compared from the files.",
       },
       { name: "author", content: "Harsh Patil" },
-      { property: "og:title", content: "BPMN Process Redesign Demo" },
+      { property: "og:title", content: "TOP Company Process Improvement" },
       {
         property: "og:description",
-        content: "Interactive as-is vs. final BPMN model comparison from an M.Sc. project.",
+        content:
+          "SRH Hamburg student team project: as-is and final BPMN models of a customer-order process, compared from the files.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-          ],
+    ],
     links: [
       {
         rel: "stylesheet",

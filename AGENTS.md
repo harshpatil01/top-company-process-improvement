@@ -37,6 +37,8 @@ use the editor.
 - Plain mouse-wheel scrolling is left to the page (bpmn-js zoomScroll disabled); Ctrl/⌘+wheel zooms, touch pan/pinch only in full-screen view, so the page never gets trapped.
 - Filters and the selected issue live in URL search params (`q`, `match`, `issue`) on `/`, validated by passing the zod 4 schema straight to validateSearch (zod-adapter infers `{}` with zod 4).
 - No database or sign-in: the demo is static by design.
-- Page order on `/` is fixed: context/purpose hero, then `#compare` (department picker + both viewers), then `#issues` (workbook notes), then `#technical` (folded accordion); recruiters must get the point before scrolling, reviewers find detail last.
+- Page order on `/` is fixed: context/purpose hero, then `#changes` (model-derived counts + key changes), then `#compare` (department picker + both viewers), then `#issues` (workbook notes), then `#technical` (folded accordion); recruiters must get the point before scrolling, reviewers find detail last.
 - Amber (`--lane-highlight`) is reserved for the highlighted lane; match/review statuses use quiet icon + text, not filled badges.
 - Store issue-level provenance caveats with the issue data and render them in both the notes and selection summary so source conflicts remain visible in either reading path.
+- Model comparison (counts, key changes, per-issue lane change) lives in `src/lib/model-comparison.ts` and uses only data parsed from the two BPMN files; lanes pair across models only on an exact label match in both, tasks compare by exact name, otherwise "not mapped". Covered by `src/test/model-comparison.test.ts`. Why: no invented or inferred outcomes.
+- Top of page carries one context line and one limitations note; no repeated hedges elsewhere. Why: recruiters read for ~1 minute.

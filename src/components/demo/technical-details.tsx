@@ -31,9 +31,27 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
             difference, a small spelling difference, a shared word, or the long form of an
             abbreviation such as HR) are listed as prompts for review and are never highlighted.
           </p>
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="comparison">
+        <AccordionTrigger className="text-base">How the comparison is computed</AccordionTrigger>
+        <AccordionContent className="max-w-3xl space-y-2 text-sm leading-relaxed">
           <p>
-            Matches are based on department labels only and should be validated against the content
-            of each lane before drawing conclusions.
+            Both BPMN files are parsed in the browser. Tasks include every task type (plain, user,
+            send, receive, service, manual, script and business-rule). Events include start, end,
+            intermediate and boundary events. Lanes include nested lanes. A sequence flow crosses
+            lanes when its source and target sit in different innermost lanes; flows inside
+            sub-processes or pools without lanes are not counted as crossings. Message flows always
+            run between pools.
+          </p>
+          <p>
+            Lane change per issue: the department's lane is paired across the two models only when
+            both files contain exactly one lane with that exact label. Tasks in the paired lanes are
+            compared by exact name: “added” and “removed” names appear in only one model, “moved”
+            names appear in both models but in different lanes. A renamed task therefore shows as
+            removed and added. Without an exact lane in both models the issue is marked “not
+            mapped”.
           </p>
         </AccordionContent>
       </AccordionItem>
@@ -80,8 +98,7 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
                         ))}
                       </dl>
                       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                        Counted from the XML elements; these describe the model, not process
-                        performance. Pools: {facts.participants.join(", ")}.
+                        Pools: {facts.participants.join(", ")}.
                         {facts.exporter &&
                           ` Exported with ${facts.exporter}${facts.exporterVersion ? ` ${facts.exporterVersion}` : ""}.`}
                       </p>
@@ -141,14 +158,9 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
         <AccordionTrigger className="text-base">Sources and viewer</AccordionTrigger>
         <AccordionContent className="max-w-3xl space-y-2 text-sm leading-relaxed">
           <p>
-            Evidence types: SRH presentation, project workbook and two BPMN model files.
-            “TOP Company Case Study” is the case label from the SRH presentation. The available
-            project files do not clarify whether TOP Company is a real company or a pseudonym.
-            The project question above is a reconstruction, not a quotation.
-          </p>
-          <p>
-            The original work was an SRH Hamburg student team project (Nov 2023 – Jan 2024).
-            The 2026 interactive rebuild was created with Lovable and AI assistance.
+            Evidence: SRH presentation, project workbook and two BPMN model files. TOP Company is
+            the case name used in the SRH presentation; the available files do not clarify whether
+            it is a real company or a pseudonym.
           </p>
           <p>
             Diagrams are rendered directly from the two BPMN 2.0 XML files created in Camunda
@@ -159,15 +171,8 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
             files are added or published here.
           </p>
           <p>
-            Engineering duration conflict: the workbook records two weeks for BOM preparation;
-            the SRH presentation says six weeks. This remains unresolved, and neither value is
-            verified as correct.
-          </p>
-          <p>
-            No performance outcome is verified. The SRH presentation claims a 75% turnaround-time
-            reduction, but the available materials do not substantiate that claim. It is recorded
-            here only as an unverified source claim, not a demonstrated result. The demo does not
-            establish business adoption, deployment or measured improvements.
+            The SRH presentation states a 75% turnaround-time reduction; the available materials do
+            not substantiate it, so it is not used anywhere in this demo.
           </p>
           <p>
             Viewer controls: drag to pan, Ctrl/⌘ + scroll or trackpad pinch to zoom. With a diagram

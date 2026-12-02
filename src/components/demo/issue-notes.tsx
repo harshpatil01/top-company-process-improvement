@@ -3,6 +3,8 @@ import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import type { Issue } from "@/lib/issues";
 import { cn } from "@/lib/utils";
+import type { LaneChange } from "@/lib/model-comparison";
+import { LaneChangeLine } from "./lane-change";
 import { MatchStatus } from "./match-badge";
 import type { IssueMappings, MatchFilter } from "./types";
 
@@ -16,6 +18,7 @@ type Props = {
   issues: Issue[];
   totalCount: number;
   mappings: Record<string, IssueMappings>;
+  laneChanges: Record<string, LaneChange>;
   query: string;
   match: MatchFilter;
   selectedId: string;
@@ -29,6 +32,7 @@ export function IssueNotes({
   issues,
   totalCount,
   mappings,
+  laneChanges,
   query,
   match,
   selectedId,
@@ -142,6 +146,7 @@ export function IssueNotes({
                     <MatchStatus mapping={m?.asIs} label="As-is" />
                     <MatchStatus mapping={m?.final} label="Final" />
                   </span>
+                  <LaneChangeLine change={laneChanges[issue.id]} className="mt-2" />
                 </button>
               </li>
             );

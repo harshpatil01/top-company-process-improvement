@@ -6,6 +6,7 @@ import { ArrowDown, Info } from "lucide-react";
 
 import { DepartmentPicker } from "@/components/demo/department-picker";
 import { IssueNotes } from "@/components/demo/issue-notes";
+import { ModelAtAGlance } from "@/components/demo/model-at-a-glance";
 import { ModelPanel } from "@/components/demo/model-panel";
 import { SectionHeading } from "@/components/demo/section-heading";
 import { SelectionSummary } from "@/components/demo/selection-summary";
@@ -13,6 +14,7 @@ import { TechnicalDetails } from "@/components/demo/technical-details";
 import type { IssueMappings, LoadedModel, MatchFilter } from "@/components/demo/types";
 import { mapLabelToLanes } from "@/lib/bpmn-model";
 import { ISSUES } from "@/lib/issues";
+import { laneChangeForDepartment, type LaneChange } from "@/lib/model-comparison";
 import { MODEL_SOURCES, modelQueryOptions } from "@/lib/models";
 
 const searchDefaults = { q: "", match: "all", issue: "" };
@@ -23,9 +25,9 @@ const searchSchema = z.object({
   issue: z.string().default("").catch(""),
 });
 
-const TITLE = "TOP Company Case Study · Process Improvement Explorer · SRH Hamburg";
+const TITLE = "TOP Company Process Improvement";
 const DESCRIPTION =
-  "An SRH Hamburg student team case study of a customer-order process, rebuilt with Lovable and AI assistance in 2026. Compare BPMN models and workbook notes; no performance outcome is verified.";
+  "SRH Hamburg student team project, rebuilt in 2026: compare the as-is and final BPMN models of a customer-order process, with counts and lane changes read straight from the files.";
 
 export const Route = createFileRoute("/")({
   // zod 4 is a Standard Schema, so the router accepts it directly.
@@ -102,6 +104,15 @@ function Index() {
     return out;
   }, [asIsData, finalData]);
 
+  const laneChanges = useMemo(() => {
+    const out: Record<string, LaneChange> = {};
+    if (!asIsData || !finalData) return out;
+    for (const issue of ISSUES) {
+      out[issue.id] = laneChangeForDepartment(issue.department, asIsData.parsed, finalData.parsed);
+    }
+    return out;
+  }, [asIsData, finalData]);
+
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return ISSUES.filter((issue) => {
@@ -146,11 +157,12 @@ function Index() {
           className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
         >
           <span className="font-serif text-base font-semibold text-ink-strong">
-            Process Improvement Explorer
+            TOP Company Process Improvement
           </span>
           <ul className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             {[
-              ["#compare", "Comparison"],
+              ["#changes", "At a glance"],
+              ["#compare", "Diagrams"],
               ["#issues", "Issue notes"],
               ["#technical", "Technical details"],
             ].map(([href, label]) => (
@@ -169,49 +181,45 @@ function Index() {
 
       <header className="border-b bg-card">
         <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-12 sm:px-6 lg:px-10 lg:pt-14 lg:pb-16">
-          <p className="font-mono text-xs font-medium tracking-[0.14em] text-primary uppercase">
-            University Project (SRH Hamburg)
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Original dates: Nov 2023 – Jan 2024 · SRH Hamburg student team project
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Rebuilt as an interactive demo in 2026 with Lovable and AI assistance
+          <p className="max-w-4xl text-sm leading-relaxed text-muted-foreground">
+            <span className="font-medium text-primary">University project (SRH Hamburg)</span>, Nov
+            2023 – Jan 2024 · student team project · rebuilt as an interactive demo in 2026 with
+            Lovable and AI assistance
           </p>
 
           <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
             <div className="min-w-0">
               <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-ink-strong sm:text-5xl">
-                TOP Company Case Study
+                TOP Company Process Improvement
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/85">
                 An M.Sc. student team project mapping a customer-order process, identifying
                 cross-department bottlenecks and modelling a redesigned workflow in BPMN 2.0.
               </p>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/85">
-                <strong className="font-semibold text-ink-strong">Project question</strong>{" "}
-                <span className="text-muted-foreground">(reconstructed, not a quotation):</span>{" "}
-                How can TOP Company improve its customer-order process by identifying
-                cross-department bottlenecks and redesigning the workflow to improve cycle time,
-                productivity, cost, and overall efficiency?
+                <strong className="font-semibold text-ink-strong">Project question:</strong> How can
+                TOP Company improve its customer-order process by identifying cross-department
+                bottlenecks and redesigning the workflow to improve cycle time, productivity, cost,
+                and overall efficiency?
               </p>
-              <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
-                A learning project, not a business deployment. The models are compared as drawn; no
-                performance outcome is verified.
+              <p className="mt-4 max-w-2xl border-l-2 border-border pl-3 text-sm leading-relaxed text-muted-foreground">
+                <span className="font-medium text-foreground">Limitations:</span> a learning
+                project, not a business deployment. Every number on this page is counted from the
+                two BPMN files as drawn; no performance outcome is measured or verified.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a
-                  href="#compare"
+                  href="#changes"
                   className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-hidden"
                 >
-                  Compare the models
+                  See what changed
                   <ArrowDown className="size-4" aria-hidden />
                 </a>
                 <a
-                  href="#issues"
+                  href="#compare"
                   className="inline-flex h-10 items-center rounded-md border border-input bg-card px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-hidden"
                 >
-                  Read the issue notes
+                  Open the diagrams
                 </a>
               </div>
             </div>
@@ -269,6 +277,23 @@ function Index() {
       </header>
 
       <main className="mx-auto max-w-[1440px] space-y-20 px-4 py-14 sm:px-6 lg:px-10 lg:py-20">
+        <section id="changes" aria-labelledby="changes-heading" className="scroll-mt-4 space-y-6">
+          <SectionHeading
+            index="01"
+            label="At a glance"
+            title="What differs between the as-is and final models"
+            id="changes-heading"
+          >
+            Counts and differences generated from the two BPMN files.
+          </SectionHeading>
+          <ModelAtAGlance
+            asIs={asIsData?.parsed}
+            final={finalData?.parsed}
+            departments={ISSUES.map((i) => i.department)}
+            error={queries.some((q) => q.isError)}
+          />
+        </section>
+
         <section
           id="compare"
           ref={compareRef}
@@ -276,7 +301,7 @@ function Index() {
           className="scroll-mt-4 space-y-6"
         >
           <SectionHeading
-            index="01"
+            index="02"
             label="Interactive comparison"
             title="The as-is and final models, side by side"
             id="compare-heading"
@@ -293,15 +318,16 @@ function Index() {
           <p className="flex max-w-3xl gap-2 text-sm text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
             <span>
-              <strong className="font-medium text-foreground">
-                Lane matches are based on department labels and should be validated.
-              </strong>{" "}
-              A lane is highlighted only when its name is identical to the department label;
-              otherwise the mapping is marked “needs review”.
+              Lanes are highlighted only on an exact department-label match, which should still be
+              validated; anything else is marked “needs review”.
             </span>
           </p>
 
-          <SelectionSummary issue={selected} mappings={selectedMappings} />
+          <SelectionSummary
+            issue={selected}
+            mappings={selectedMappings}
+            laneChange={selected ? laneChanges[selected.id] : undefined}
+          />
 
           <div className="grid gap-10 xl:grid-cols-2 xl:gap-6">
             {MODEL_SOURCES.map((source, i) => {
@@ -323,7 +349,7 @@ function Index() {
 
         <section id="issues" aria-labelledby="issues-heading" className="scroll-mt-4 space-y-6">
           <SectionHeading
-            index="02"
+            index="03"
             label="Supporting notes"
             title="Issues recorded in the project workbook"
             id="issues-heading"
@@ -335,6 +361,7 @@ function Index() {
             issues={filtered}
             totalCount={ISSUES.length}
             mappings={mappings}
+            laneChanges={laneChanges}
             query={q}
             match={match}
             selectedId={issueId}
@@ -351,7 +378,7 @@ function Index() {
           className="scroll-mt-4 space-y-6"
         >
           <SectionHeading
-            index="03"
+            index="04"
             label="For technical reviewers"
             title="Matching rule, model files and lane structure"
             id="technical-heading"
@@ -364,20 +391,26 @@ function Index() {
       </main>
 
       <footer className="border-t bg-card">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1440px] px-4 py-6 text-sm text-muted-foreground sm:px-6 lg:px-10">
           <p>
-            TOP Company Case Study · University Project (SRH Hamburg) · Original dates Nov 2023 –
-            Jan 2024 · SRH Hamburg student team project. Interactive rebuild in 2026 with Lovable
-            and AI assistance.
-          </p>
-          <p>
-            Evidence: SRH presentation, project workbook and two BPMN model files. “TOP Company
-            Case Study” is the case label used in the SRH presentation; the available project files
-            do not clarify whether TOP Company is a real company or a pseudonym.
-          </p>
-          <p>
-            No slides, third-party PDFs or paid case files are published here. No business
-            performance result is asserted and no performance outcome is verified.
+            Built by <span className="font-medium text-foreground">Harsh Patil</span> ·{" "}
+            <a
+              href="https://linkedin.com/in/harshpatil05"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden"
+            >
+              LinkedIn
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://github.com/harshpatil01"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden"
+            >
+              GitHub
+            </a>
           </p>
         </div>
       </footer>

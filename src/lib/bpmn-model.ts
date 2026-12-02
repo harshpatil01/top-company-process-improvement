@@ -12,7 +12,50 @@ export type LaneInfo = {
   parentId: string | null;
   participantName: string | null;
   elementNames: string[];
+  /** Names of the tasks referenced by this lane (nested lanes' tasks included, as in the file). */
+  taskNames: string[];
 };
+
+export type TaskInfo = {
+  id: string;
+  name: string;
+  /** Innermost lane that references the task, or null when it sits outside any lane. */
+  laneId: string | null;
+};
+
+/** Element types counted for the "modelling elements" comparison. */
+export const ELEMENT_TYPES = [
+  "subProcess",
+  "userTask",
+  "sendTask",
+  "receiveTask",
+  "serviceTask",
+  "manualTask",
+  "scriptTask",
+  "businessRuleTask",
+  "exclusiveGateway",
+  "parallelGateway",
+  "inclusiveGateway",
+  "eventBasedGateway",
+  "timerEventDefinition",
+  "messageEventDefinition",
+  "dataStoreReference",
+  "dataObjectReference",
+  "textAnnotation",
+  "group",
+] as const;
+export type ElementType = (typeof ELEMENT_TYPES)[number];
+
+const TASK_TYPES = [
+  "task",
+  "userTask",
+  "sendTask",
+  "receiveTask",
+  "serviceTask",
+  "manualTask",
+  "scriptTask",
+  "businessRuleTask",
+];
 
 export type ModelFacts = {
   exporter: string | null;
@@ -24,9 +67,13 @@ export type ModelFacts = {
   eventCount: number;
   subProcessCount: number;
   messageFlowCount: number;
+  sequenceFlowCount: number;
+  /** Sequence flows whose source and target sit in different innermost lanes. */
+  crossLaneSequenceFlowCount: number;
+  elementTypeCounts: Record<ElementType, number>;
 };
 
-export type ParsedModel = { lanes: LaneInfo[]; facts: ModelFacts };
+export type ParsedModel = { lanes: LaneInfo[]; tasks: TaskInfo[]; facts: ModelFacts };
 
 export function normalizeLabel(value: string): string {
   return value.replace(/\s+/g, " ").trim();
@@ -65,7 +112,16 @@ export function parseBpmn(xml: string): ParsedModel {
     if (ref) participantByProcess.set(ref, label || null);
   }
 
+  const taskIds = new Set<string>();
+  for (const t of TASK_TYPES) {
+    for (const el of Array.from(doc.getElementsByTagNameNS(BPMN_NS, t))) {
+      const id = el.getAttribute("id");
+      if (id) taskIds.add(id);
+    }
+  }
+
   const lanes: LaneInfo[] = [];
+  const innermostLane = new Map<string, { id: string; depth: number }>();
   const walk = (
     laneSet: Element,
     depth: number,
@@ -75,6 +131,10 @@ export function parseBpmn(xml: string): ParsedModel {
     for (const lane of bpmnChildren(laneSet, "lane")) {
       const id = lane.getAttribute("id") ?? "";
       const refs = bpmnChildren(lane, "flowNodeRef").map((r) => (r.textContent ?? "").trim());
+      for (const ref of refs) {
+        const prev = innermostLane.get(ref);
+        if (!prev || prev.depth < depth) innermostLane.set(ref, { id, depth });
+      }
       lanes.push({
         id,
         name: normalizeLabel(lane.getAttribute("name") ?? ""),
@@ -82,6 +142,10 @@ export function parseBpmn(xml: string): ParsedModel {
         parentId,
         participantName,
         elementNames: refs
+          .map((ref) => nameById.get(ref))
+          .filter((n): n is string => typeof n === "string"),
+        taskNames: refs
+          .filter((ref) => taskIds.has(ref))
           .map((ref) => nameById.get(ref))
           .filter((n): n is string => typeof n === "string"),
       });
@@ -96,24 +160,33 @@ export function parseBpmn(xml: string): ParsedModel {
     for (const laneSet of bpmnChildren(process, "laneSet")) walk(laneSet, 0, null, participantName);
   }
 
+  const tasks: TaskInfo[] = Array.from(taskIds).map((id) => ({
+    id,
+    name: nameById.get(id) ?? "",
+    laneId: innermostLane.get(id)?.id ?? null,
+  }));
+
+  const sequenceFlows = Array.from(doc.getElementsByTagNameNS(BPMN_NS, "sequenceFlow"));
+  const crossLaneSequenceFlowCount = sequenceFlows.filter((f) => {
+    const from = innermostLane.get(f.getAttribute("sourceRef") ?? "");
+    const to = innermostLane.get(f.getAttribute("targetRef") ?? "");
+    return Boolean(from && to && from.id !== to.id);
+  }).length;
+
+  const elementTypeCounts = Object.fromEntries(
+    ELEMENT_TYPES.map((t) => [t, countLocal(doc, [t])]),
+  ) as Record<ElementType, number>;
+
   const root = doc.documentElement;
   return {
     lanes,
+    tasks,
     facts: {
       exporter: root.getAttribute("exporter"),
       exporterVersion: root.getAttribute("exporterVersion"),
       participants,
       laneCount: lanes.length,
-      taskCount: countLocal(doc, [
-        "task",
-        "userTask",
-        "sendTask",
-        "receiveTask",
-        "serviceTask",
-        "manualTask",
-        "scriptTask",
-        "businessRuleTask",
-      ]),
+      taskCount: countLocal(doc, TASK_TYPES),
       gatewayCount: countLocal(doc, [
         "exclusiveGateway",
         "parallelGateway",
@@ -130,6 +203,9 @@ export function parseBpmn(xml: string): ParsedModel {
       ]),
       subProcessCount: countLocal(doc, ["subProcess"]),
       messageFlowCount: countLocal(doc, ["messageFlow"]),
+      sequenceFlowCount: sequenceFlows.length,
+      crossLaneSequenceFlowCount,
+      elementTypeCounts,
     },
   };
 }
