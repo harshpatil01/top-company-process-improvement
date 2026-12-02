@@ -76,7 +76,7 @@ export function ModelPanel({ source, model, error, onRetry, mapping, department 
               <strong className="text-ink-strong">
                 “{mapping.matches.map((l) => l.name).join("”, “")}”
               </strong>{" "}
-              <span className="text-muted-foreground">(exact label match)</span>
+              <span className="text-muted-foreground">(department label match)</span>
             </>
           )}
           {department &&

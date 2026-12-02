@@ -72,7 +72,7 @@ const SKILLS = [
   },
   {
     title: "Keeping claims to the evidence",
-    text: "Notes are linked to lanes only where the labels agree exactly; everything else is flagged for review.",
+    text: "Notes are linked to lanes only where the department labels agree; everything else is flagged for review.",
   },
 ];
 
@@ -318,8 +318,9 @@ function Index() {
           <p className="flex max-w-3xl gap-2 text-sm text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
             <span>
-              Lanes are highlighted only on an exact department-label match, which should still be
-              validated; anything else is marked “needs review”.
+              Lanes are highlighted only when their name matches the department label (case, spacing
+              and one known typo normalised); matches should still be validated, and anything else
+              is marked “needs review”.
             </span>
           </p>
 

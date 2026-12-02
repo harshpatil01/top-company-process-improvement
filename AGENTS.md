@@ -33,12 +33,12 @@ use the editor.
 
 - BPMN model files live in `public/models/` and are fetched and parsed in the browser (`src/lib/models.ts`); keep them out of JS bundles so SSR memory stays small.
 - Diagrams render with `bpmn-js` NavigatedViewer, imported only via `React.lazy` behind `<ClientOnly>` (`src/components/demo/bpmn-viewer.tsx`) because it touches the DOM at import time.
-- Lane highlighting uses `findExactLaneMatches` in `src/lib/bpmn-model.ts`: case-sensitive equality after whitespace normalisation. Similar labels are shown for review only, never highlighted. Covered by `src/test/lane-matching.test.ts`.
+- Lane highlighting uses `findExactLaneMatches` in `src/lib/bpmn-model.ts`: equality of `canonicalLabel` (whitespace collapsed, case-insensitive, known source typos in `LANE_LABEL_TYPOS` corrected, e.g. "Ebngineering"→"Engineering"); when several lanes match, the identically spelled one wins. BPMN files are never edited to fix typos. Similar labels are review prompts only, never highlighted. Covered by `src/test/lane-matching.test.ts`.
 - Plain mouse-wheel scrolling is left to the page (bpmn-js zoomScroll disabled); Ctrl/⌘+wheel zooms, touch pan/pinch only in full-screen view, so the page never gets trapped.
 - Filters and the selected issue live in URL search params (`q`, `match`, `issue`) on `/`, validated by passing the zod 4 schema straight to validateSearch (zod-adapter infers `{}` with zod 4).
 - No database or sign-in: the demo is static by design.
 - Page order on `/` is fixed: context/purpose hero, then `#changes` (model-derived counts + key changes), then `#compare` (department picker + both viewers), then `#issues` (workbook notes), then `#technical` (folded accordion); recruiters must get the point before scrolling, reviewers find detail last.
 - Amber (`--lane-highlight`) is reserved for the highlighted lane; match/review statuses use quiet icon + text, not filled badges.
 - Store issue-level provenance caveats with the issue data and render them in both the notes and selection summary so source conflicts remain visible in either reading path.
-- Model comparison (counts, key changes, per-issue lane change) lives in `src/lib/model-comparison.ts` and uses only data parsed from the two BPMN files; lanes pair across models only on an exact label match in both, tasks compare by exact name, otherwise "not mapped". Covered by `src/test/model-comparison.test.ts`. Why: no invented or inferred outcomes.
+- Model comparison (counts, key changes, per-issue lane change) lives in `src/lib/model-comparison.ts` and uses only data parsed from the two BPMN files; lanes pair across models only when `findExactLaneMatches` finds one lane in each, tasks compare by exact name, otherwise "not mapped". Covered by `src/test/model-comparison.test.ts`. Why: no invented or inferred outcomes.
 - Top of page carries one context line and one limitations note; no repeated hedges elsewhere. Why: recruiters read for ~1 minute.

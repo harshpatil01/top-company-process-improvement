@@ -23,13 +23,19 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
         <AccordionContent className="max-w-3xl space-y-2 text-sm leading-relaxed">
           <p>
             Each issue carries the department label recorded in the workbook. A lane is highlighted
-            only when its name in the BPMN file is identical to that label, letter case included,
-            with extra spaces ignored. Lane names are read from the saved model files at load time.
+            only when its name in the BPMN file equals that label, ignoring letter case and extra
+            spaces. If a case-only variant and an identically spelled lane both exist, only the
+            identical one is highlighted. Lane names are read from the saved model files at load
+            time.
           </p>
           <p>
-            Anything else is marked “needs review”. Lanes with related wording (a case-only
-            difference, a small spelling difference, a shared word, or the long form of an
-            abbreviation such as HR) are listed as prompts for review and are never highlighted.
+            Typo normalised: the final model spells its Engineering lane “Ebngineering”. The file is
+            left unchanged; matching reads that lane as “Engineering”.
+          </p>
+          <p>
+            Anything else is marked “needs review”. Lanes with related wording (a small spelling
+            difference, a shared word, or the long form of an abbreviation such as HR) are listed as
+            prompts for review and are never highlighted.
           </p>
         </AccordionContent>
       </AccordionItem>
@@ -47,11 +53,11 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
           </p>
           <p>
             Lane change per issue: the department's lane is paired across the two models only when
-            both files contain exactly one lane with that exact label. Tasks in the paired lanes are
-            compared by exact name: “added” and “removed” names appear in only one model, “moved”
-            names appear in both models but in different lanes. A renamed task therefore shows as
-            removed and added. Without an exact lane in both models the issue is marked “not
-            mapped”.
+            both files contain exactly one lane matching that label under the rule above. Tasks in
+            the paired lanes are compared by exact name: “added” and “removed” names appear in only
+            one model, “moved” names appear in both models but in different lanes. A renamed task
+            therefore shows as removed and added. Without a matching lane in both models the issue
+            is marked “not mapped”.
           </p>
         </AccordionContent>
       </AccordionItem>

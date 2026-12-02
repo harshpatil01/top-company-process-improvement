@@ -211,13 +211,37 @@ export function parseBpmn(xml: string): ParsedModel {
 }
 
 /**
- * The only rule that highlights a lane: the lane name is identical to the department label,
- * letter case included, ignoring leading/trailing and repeated spaces.
+ * Known spelling mistakes in the source BPMN files, read as the intended label when matching.
+ * The files themselves are left unchanged. Keys and values are in canonical (lower-case) form.
+ */
+export const LANE_LABEL_TYPOS: Record<string, string> = {
+  ebngineering: "engineering",
+};
+
+/** Canonical form used for matching: spaces collapsed, lower case, known typos corrected. */
+export function canonicalLabel(value: string): string {
+  const base = normalizeLabel(value).toLowerCase();
+  return LANE_LABEL_TYPOS[base] ?? base;
+}
+
+/** True when the lane only matches because a known typo in the file was corrected. */
+export function isTypoCorrected(laneName: string): boolean {
+  return normalizeLabel(laneName).toLowerCase() in LANE_LABEL_TYPOS;
+}
+
+/**
+ * The only rule that highlights a lane: its canonical name equals the department label's
+ * canonical form (case and extra spaces ignored, known source typos corrected). When several lanes
+ * match, lanes whose name is literally identical to the label win, so a parent lane that differs
+ * only in letter case is not highlighted alongside its exactly-named child.
  */
 export function findExactLaneMatches(label: string, lanes: LaneInfo[]): LaneInfo[] {
-  const target = normalizeLabel(label);
+  const target = canonicalLabel(label);
   if (!target) return [];
-  return lanes.filter((lane) => lane.name === target);
+  const matches = lanes.filter((lane) => lane.name && canonicalLabel(lane.name) === target);
+  if (matches.length <= 1) return matches;
+  const literal = matches.filter((lane) => lane.name === normalizeLabel(label));
+  return literal.length > 0 ? literal : matches;
 }
 
 function editDistance(a: string, b: string): number {

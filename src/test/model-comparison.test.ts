@@ -40,12 +40,11 @@ describe("issue-to-lane change mapping", () => {
   const status = (d: string) => laneChangeForDepartment(d, asIs, final).status;
 
   it("compares a lane only when both models have an exactly labelled lane", () => {
-    for (const d of ["Purchasing", "Assembly", "Warehousing", "Finance"]) {
+    for (const d of ["Engineering", "Purchasing", "Assembly", "Warehousing", "Finance"]) {
       expect(status(d), d).not.toBe("not-mapped");
     }
     for (const d of [
       "Production Control",
-      "Engineering",
       "QA",
       "Incoming goods",
       "Production",
@@ -57,11 +56,18 @@ describe("issue-to-lane change mapping", () => {
     }
   });
 
-  it("explains which model lacks the exact lane", () => {
-    const eng = laneChangeForDepartment("Engineering", asIs, final);
-    expect(eng.status === "not-mapped" && eng.short).toBe("no exact lane in the final model");
+  it("explains which model lacks the matching lane", () => {
+    const prod = laneChangeForDepartment("Production", asIs, final);
+    expect(prod.status === "not-mapped" && prod.short).toBe("no matching lane in the final model");
     const pc = laneChangeForDepartment("Production Control", asIs, final);
-    expect(pc.status === "not-mapped" && pc.short).toBe("no exact lane in the as-is model");
+    expect(pc.status === "not-mapped" && pc.short).toBe("no matching lane in the as-is model");
+  });
+
+  it("pairs Engineering with the final model's 'Ebngineering' lane", () => {
+    const eng = laneChangeForDepartment("Engineering", asIs, final);
+    if (eng.status === "not-mapped") throw new Error("Engineering should be paired");
+    expect(eng.asIsLane.name).toBe("Engineering");
+    expect(eng.finalLane.name).toBe("Ebngineering");
   });
 
   it("accounts for every task name in a paired lane", () => {
@@ -79,7 +85,13 @@ describe("issue-to-lane change mapping", () => {
       final,
       ISSUES.map((i) => i.department),
     ).find((k) => k.id === "departments");
-    expect(dep?.detail).toMatch(/^4 of 12 workbook departments/);
-    expect(dep?.detail).toMatch(/The other 8 are not mapped\.$/);
+    expect(dep?.detail).toMatch(/^5 of 12 workbook departments/);
+    expect(dep?.detail).toMatch(/The other 7 are not mapped\.$/);
   });
+});
+
+it("reports the normalised typo in the lane key change", () => {
+  const lanes = keyChanges(asIs, final, []).find((k) => k.id === "lanes");
+  expect(lanes?.detail).toContain("“Ebngineering” is read as “Engineering”");
+  expect(lanes?.detail).not.toMatch(/Only in the as-is model:[^.]*Engineering/);
 });

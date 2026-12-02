@@ -33,7 +33,7 @@ export function MatchStatus({
     >
       <Icon className="size-3.5 shrink-0" aria-hidden />
       <span>
-        {label}: {exact ? "exact lane" : "needs review"}
+        {label}: {exact ? "matching lane" : "needs review"}
       </span>
     </span>
   );

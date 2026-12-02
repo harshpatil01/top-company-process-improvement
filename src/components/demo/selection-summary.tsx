@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import type { LaneMapping } from "@/lib/bpmn-model";
+import { isTypoCorrected, type LaneMapping } from "@/lib/bpmn-model";
 import type { Issue } from "@/lib/issues";
 import type { LaneChange } from "@/lib/model-comparison";
 import { LaneChangeDetail } from "./lane-change";
@@ -17,8 +17,12 @@ function MappingExplanation({ mapping, department }: { mapping: LaneMapping; dep
           <div key={lane.id}>
             <p>
               Highlighted lane <strong>“{lane.name}”</strong>{" "}
-              <span className="font-mono text-xs text-muted-foreground">{lane.id}</span> has exactly
-              the label “{department}”.
+              <span className="font-mono text-xs text-muted-foreground">{lane.id}</span>{" "}
+              {lane.name === department
+                ? `has exactly the label “${department}”.`
+                : isTypoCorrected(lane.name)
+                  ? `matches “${department}” after correcting a typo in the source file.`
+                  : `matches “${department}” ignoring letter case and spacing.`}
             </p>
             {lane.elementNames.length > 0 && (
               <Collapsible>
@@ -47,8 +51,8 @@ function MappingExplanation({ mapping, department }: { mapping: LaneMapping; dep
   return (
     <div className="space-y-2 text-sm">
       <p>
-        No lane in this model is labelled exactly “{department}”, so nothing is highlighted. The
-        mapping needs review.
+        No lane in this model matches “{department}”, so nothing is highlighted. The mapping needs
+        review.
       </p>
       {mapping.similar.length > 0 ? (
         <SimilarNote mapping={mapping} />
@@ -91,7 +95,7 @@ export function SelectionSummary({
         className="rounded-md border border-dashed bg-card px-4 py-3 text-sm text-muted-foreground"
       >
         No department selected. The full models are shown. Pick a department to highlight its lane
-        where an exact label match exists.
+        where a label match exists.
       </div>
     );
   }

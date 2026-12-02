@@ -10,7 +10,7 @@ import type { IssueMappings, MatchFilter } from "./types";
 
 const FILTERS: { value: MatchFilter; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "exact", label: "Has an exact lane" },
+  { value: "exact", label: "Has a matching lane" },
   { value: "review", label: "Needs review" },
 ];
 
@@ -87,8 +87,8 @@ export function IssueNotes({
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         Showing {issues.length} of {totalCount} issues
-        {match === "exact" && " with an exact lane in at least one model"}
-        {match === "review" && " with no exact lane in either model"}
+        {match === "exact" && " with a matching lane in at least one model"}
+        {match === "review" && " with no matching lane in either model"}
       </p>
 
       {issues.length === 0 ? (

@@ -3,7 +3,9 @@
  * every number is a count of elements as drawn.
  */
 import {
+  canonicalLabel,
   findExactLaneMatches,
+  isTypoCorrected,
   type ElementType,
   type LaneInfo,
   type ParsedModel,
@@ -91,22 +93,22 @@ export function laneChangeForDepartment(
   if (!la && !lb) {
     return {
       status: "not-mapped",
-      short: "no exact lane in either model",
-      reason: `No lane is labelled exactly “${department}” in either model.`,
+      short: "no matching lane in either model",
+      reason: `No lane matches “${department}” in either model.`,
     };
   }
   if (!lb) {
     return {
       status: "not-mapped",
-      short: "no exact lane in the final model",
-      reason: `The as-is model has a lane labelled “${department}”, but no lane in the final model has exactly that label.`,
+      short: "no matching lane in the final model",
+      reason: `The as-is model has a lane matching “${department}”, but the final model has none.`,
     };
   }
   if (!la) {
     return {
       status: "not-mapped",
-      short: "no exact lane in the as-is model",
-      reason: `The final model has a lane labelled “${department}”, but no lane in the as-is model has exactly that label.`,
+      short: "no matching lane in the as-is model",
+      reason: `The final model has a lane matching “${department}”, but the as-is model has none.`,
     };
   }
 
@@ -194,12 +196,19 @@ export function keyChanges(
     detail: `${shared.length} task ${shared.length === 1 ? "name appears" : "names appear"} in both models${shared.length ? ` (${joinList(shared)})` : ""}. The other ${aNames.length - shared.length} as-is and ${bNames.length - shared.length} final task names each appear in only one model.`,
   });
 
+  // Lane labels are compared in canonical form (case, spacing and known typos normalised).
   const aLanes = unique(asIs.lanes.map((l) => l.name).filter(Boolean));
   const bLanes = unique(final.lanes.map((l) => l.name).filter(Boolean));
+  const aKeys = new Set(aLanes.map(canonicalLabel));
+  const bKeys = new Set(bLanes.map(canonicalLabel));
+  const corrected = [...aLanes, ...bLanes].filter(isTypoCorrected);
+  const typoNote = corrected.length
+    ? ` Typo normalised: ${joinList(corrected.map((n) => `“${n}” is read as “${canonicalLabel(n).replace(/^./, (c) => c.toUpperCase())}”`))}.`
+    : "";
   out.push({
     id: "lanes",
     title: "Lanes",
-    detail: `${fa.laneCount} lanes become ${fb.laneCount}. Labels in both: ${joinList(aLanes.filter((n) => bLanes.includes(n)))}. Only in the as-is model: ${joinList(aLanes.filter((n) => !bLanes.includes(n)))}. Only in the final model: ${joinList(bLanes.filter((n) => !aLanes.includes(n)))}.`,
+    detail: `${fa.laneCount} lanes become ${fb.laneCount}. Labels in both: ${joinList(aLanes.filter((n) => bKeys.has(canonicalLabel(n))))}. Only in the as-is model: ${joinList(aLanes.filter((n) => !bKeys.has(canonicalLabel(n))))}. Only in the final model: ${joinList(bLanes.filter((n) => !aKeys.has(canonicalLabel(n))))}.${typoNote}`,
   });
 
   const named = (ps: string[]) => unique(ps.filter((p) => p !== "(unnamed pool)"));
@@ -260,7 +269,7 @@ export function keyChanges(
   out.push({
     id: "departments",
     title: "Issue departments",
-    detail: `${paired.length} of ${departments.length} workbook departments have an exactly labelled lane in both models (${joinList(paired)}); ${changed.length} of these lanes hold different task names in the final model. The other ${departments.length - paired.length} are not mapped.`,
+    detail: `${paired.length} of ${departments.length} workbook departments have a matching lane in both models (${joinList(paired)}); ${changed.length} of these lanes hold different task names in the final model. The other ${departments.length - paired.length} are not mapped.`,
   });
 
   return out;
