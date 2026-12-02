@@ -1,8 +1,10 @@
-# TOP Company Process Improvement Explorer
+# TOP Company Process Analysis & Improvement
 
-An interactive walkthrough of an SRH Hamburg Process Management case study: explore the customer-order process, review reported issues by department, and compare the as-is and final BPMN models.
+Analysed the as-is customer-order process of a manufacturing case company, identified cross-functional bottlenecks and designed an improved to-be process in BPMN with Camunda Modeler.
 
-**Live demo:** [Open the Process Improvement Explorer](https://top-company-process-improvement.lovable.app)
+**Live demo:** [Open TOP Company Process Analysis & Improvement](https://top-company-process-improvement.lovable.app)
+
+**Code:** [GitHub repository](https://github.com/harshpatil01/top-company-process-improvement)
 
 ## Case study
 

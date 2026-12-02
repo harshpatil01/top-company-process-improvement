@@ -25,7 +25,7 @@ const searchSchema = z.object({
   issue: z.string().default("").catch(""),
 });
 
-const TITLE = "TOP Company Process Improvement";
+const TITLE = "TOP Company Process Analysis & Improvement";
 const DESCRIPTION =
   "SRH Hamburg student team project, rebuilt in 2026: compare the as-is and final BPMN models of a customer-order process, with counts and lane changes read straight from the files.";
 
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
   search: { middlewares: [stripSearchParams(searchDefaults)] },
   head: () => ({
     meta: [
-      { title: TITLE },
+      { title: `${TITLE} — interactive demo` },
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
@@ -157,7 +157,7 @@ function Index() {
           className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
         >
           <span className="font-serif text-base font-semibold text-ink-strong">
-            TOP Company Process Improvement
+            TOP Company Process Analysis &amp; Improvement
           </span>
           <ul className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             {[
@@ -190,11 +190,12 @@ function Index() {
           <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
             <div className="min-w-0">
               <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-ink-strong sm:text-5xl">
-                TOP Company Process Improvement
+                TOP Company Process Analysis &amp; Improvement
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/85">
-                An M.Sc. student team project mapping a customer-order process, identifying
-                cross-department bottlenecks and modelling a redesigned workflow in BPMN 2.0.
+                Analysed the as-is customer-order process of a manufacturing case company, identified
+                cross-functional bottlenecks and designed an improved to-be process in BPMN with
+                Camunda Modeler.
               </p>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/85">
                 <strong className="font-semibold text-ink-strong">Project question:</strong> How can
