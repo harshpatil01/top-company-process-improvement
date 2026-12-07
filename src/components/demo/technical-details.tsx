@@ -164,19 +164,6 @@ export function TechnicalDetails({ models, selectedMappings }: Props) {
         <AccordionTrigger className="text-base">Sources and viewer</AccordionTrigger>
         <AccordionContent className="max-w-3xl space-y-2 text-sm leading-relaxed">
           <p>
-            Evidence: SRH presentation, project workbook and two BPMN model files. TOP Company is
-            the case name used in the SRH presentation; the available files do not clarify whether
-            it is a real company or a pseudonym.
-          </p>
-          <p>
-            Diagrams are rendered directly from the two BPMN 2.0 XML files created in Camunda
-            Modeler during the project (As_Is_Process.bpmn and TPC_Final.bpmn), using the
-            open-source bpmn-js viewer. All 12 issue notes come from the project workbook, with
-            minor grammar cleanup and BOM expanded as Bill of Materials. The SRH presentation
-            informs the case label and source caveats; no slides, third-party PDFs or paid case
-            files are added or published here.
-          </p>
-          <p>
             The SRH presentation states a 75% turnaround-time reduction; the available materials do
             not substantiate it, so it is not used anywhere in this demo.
           </p>
