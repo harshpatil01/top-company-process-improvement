@@ -1,10 +1,35 @@
 # TOP Company Process Analysis & Improvement
 
-Would checking every warehouse order save staff time? Change the assumptions, compare monthly workloads, and download the scenario as CSV. Explore the original and redesigned customer-order diagrams below the calculator.
+Run a fictional eight-hour shift and see where orders wait. Compare two processes under the same demand, test a warehouse check and explore the original and revised BPMN diagrams.
 
 **Live demo:** [Open TOP Company Process Analysis & Improvement](https://top-company-process-improvement.lovable.app)
 
 **Code:** [GitHub repository](https://github.com/harshpatil01/top-company-process-improvement)
+
+## Try the live simulation
+
+1. Select **+30 min** twice. At the default 12 orders per hour, look for the queue in Engineering. Switch between **As-is** and **To-be** without advancing the clock.
+2. Add a worker to Engineering. Enable the supplier delay and advance another hour. Watch Purchasing and check the extra labour cost.
+3. Reset and run at 10× to compare an uninterrupted shift. Switch to **Order check** for the separate monthly calculator and CSV export.
+
+### What the simulation measures
+
+Both lines receive identical synthetic orders at regular intervals. The model updates once per simulated minute. At 1×, one second represents one minute. Staff take the oldest available jobs first. An order can receive service in only one department per minute. A staffing cut pauses excess jobs. Processing durations are fixed when service starts.
+
+| Stage | Minutes per order | Starting staff |
+|---|---:|---:|
+| Sales | 3 | 1 |
+| Engineering | 8 as-is, 5 to-be | 1 |
+| Purchasing | 4, or 12 during supplier delays | 1 |
+| Production | 9 | 2, reduced by one during absence |
+| Warehousing | 5, or 2 with ERP automation | 1 |
+| Shipping | 3 | 1 |
+
+The longest waiting queue suggests where to investigate. Utilisation equals busy worker-minutes divided by available worker-minutes. Both processes incur €30 per available worker-hour including idle time. Mean lead time and the share shipped within 60 minutes exclude unfinished orders. Shipping is the final step. The model does not track delivery to the customer.
+
+**Reproducible example.** With no changes, 96 orders arrive in 480 minutes. The as-is line ships 56 and the to-be line ships 90. Engineering capacity rises from 7.5 to 12 orders per hour under these assumptions. The shift ends with 40 and 6 unfinished orders respectively. Each line incurs €1,680 in labour.
+
+This AI-assisted learning exercise runs locally in the browser. The six stages and timings are fictional, independent of the BPMN files and any real company feed. The comparison assumes identical labour schedules, no breaks and no automation setup cost. It cannot establish actual business savings.
 
 ## Try the order check
 
@@ -77,6 +102,10 @@ npm run dev
 Open the local URL printed by Vite.
 
 ## Simulator files
+
+- `src/lib/live-shift.ts` runs the two queues minute by minute.
+- `src/lib/live-shift.test.ts` checks timing, staffing, interventions and order balances.
+- `src/components/demo/operations.tsx` controls the simulation clock and both views.
 
 - `src/lib/order-check.ts` defines input limits, workload estimates and CSV output.
 - `src/lib/order-check.test.ts` checks the calculations and invalid inputs.
