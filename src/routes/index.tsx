@@ -3,7 +3,7 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useQueries } from "@tanstack/react-query";
 import { z } from "zod";
 import { OrderCheck } from "@/components/demo/order-check";
-import { Info } from "lucide-react";
+import { Info, Workflow, CodeXml } from "lucide-react";
 
 import { DepartmentPicker } from "@/components/demo/department-picker";
 import { IssueNotes } from "@/components/demo/issue-notes";
@@ -114,7 +114,7 @@ function Index() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="ops min-h-screen bg-background text-foreground">
       <a
         href="#compare"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
@@ -122,62 +122,45 @@ function Index() {
         Skip to the model comparison
       </a>
 
-      <div className="border-b bg-card/70">
-        <nav
-          aria-label="Page sections"
-          className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
-        >
-          <span className="font-serif text-base font-semibold text-ink-strong">
-            TOP Company Process Analysis &amp; Improvement
-          </span>
-          <ul className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            {[
-              ["#simulator", "Simulator"],
-              ["#changes", "At a glance"],
-              ["#compare", "Diagrams"],
-              ["#issues", "Issue notes"],
-              ["#technical", "Technical details"],
-            ].map(([href, label]) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  className="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden"
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+      <header className="ops-head">
+        <nav className="ops-wrap ops-nav" aria-label="Page sections">
+          <a className="ops-brand" href="#simulator">
+            <span><Workflow size={21} aria-hidden /></span> TOP Company
+          </a>
+          <div className="ops-links">
+            <a href="#simulator">Simulator</a>
+            <a href="#changes">Overview</a>
+            <a href="#compare">Diagrams</a>
+            <a href="#issues">Issues</a>
+            <a href="#technical">Method</a>
+          </div>
+          <a className="ops-code" href="https://github.com/harshpatil01/top-company-process-improvement">
+            <CodeXml size={17} aria-hidden /> Source code
+          </a>
         </nav>
-      </div>
-
-      <header className="border-b bg-card">
-        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
-          <p className="text-sm font-medium text-primary">University Project (SRH Hamburg) · Nov 2023 – Jan 2024</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink-strong sm:text-5xl">
-            Order process simulator
-          </h1>
-          <p className="mt-3 max-w-3xl leading-relaxed">
-            Test a warehouse handoff, then <a className="text-primary underline" href="#compare">compare the process diagrams</a> or{" "}
-            <a className="text-primary underline" href="#issues">explore 12 departmental issues</a>.
-          </p>
-          <details className="mt-3 max-w-3xl text-sm text-muted-foreground">
-            <summary className="cursor-pointer">About the project</summary>
-            <p className="mt-2">Our student team mapped and redesigned a manufacturing order process
-              in Camunda Modeler. Rebuilt as an interactive demo in 2026 with Lovable and AI assistance.
-              The calculator is a separate hypothetical exercise. No business outcomes were measured.</p>
-          </details>
-        </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] space-y-16 px-4 py-8 sm:px-6 lg:px-10">
-        <OrderCheck />
+      <main className="ops-wrap">
+        <section id="simulator" aria-labelledby="sim-title">
+          <div className="ops-intro">
+            <p className="ops-tag">University Project (SRH Hamburg) · Nov 2023 – Jan 2024</p>
+            <h1 id="sim-title">Order process simulator</h1>
+            <p>Would checking every warehouse order save more staff time than it takes?</p>
+          </div>
+          <OrderCheck />
+          <details className="ops-about">
+            <summary>About the case study</summary>
+            <p>Our student team mapped and redesigned a manufacturing order process in Camunda Modeler.
+              Rebuilt as an interactive demo in 2026 with Lovable and AI assistance. The simulator uses
+              fictional assumptions inspired by the Warehousing and Shipping notes. No business outcomes were measured.</p>
+          </details>
+        </section>
 
         <section id="changes" aria-labelledby="changes-heading" className="scroll-mt-4 space-y-6">
           <SectionHeading
             index="01"
             label="At a glance"
-            title="What differs between the as-is and final models"
+            title="Process changes at a glance"
             id="changes-heading"
           >
             Counts and differences generated from the two BPMN files.
@@ -199,7 +182,7 @@ function Index() {
           <SectionHeading
             index="02"
             label="Interactive comparison"
-            title="The as-is and final models, side by side"
+            title="Compare the process diagrams"
             id="compare-heading"
           >
             Pick a department to see where its lane sits in each model.
@@ -248,7 +231,7 @@ function Index() {
           <SectionHeading
             index="03"
             label="Supporting notes"
-            title="Issues recorded in the project workbook"
+            title="Department issues"
             id="issues-heading"
           >
             One note per department, used as written with minor grammar cleanup. Select a note to
@@ -277,7 +260,7 @@ function Index() {
           <SectionHeading
             index="04"
             label="For technical reviewers"
-            title="Matching rule, model files and lane structure"
+            title="How the comparison works"
             id="technical-heading"
           />
           <TechnicalDetails
