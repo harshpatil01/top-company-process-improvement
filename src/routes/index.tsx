@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useQueries } from "@tanstack/react-query";
 import { z } from "zod";
-import { OrderCheck } from "@/components/demo/order-check";
+import { Operations } from "@/components/demo/operations";
 import { Info, Workflow, CodeXml } from "lucide-react";
 
 import { DepartmentPicker } from "@/components/demo/department-picker";
@@ -28,7 +28,7 @@ const searchSchema = z.object({
 
 const TITLE = "TOP Company Process Analysis & Improvement";
 const DESCRIPTION =
-  "Estimate whether a warehouse order check saves staff time and compare the original and revised BPMN models from an SRH Hamburg team project.";
+  "Simulate order queues, test staffing changes and compare the original and revised BPMN models from an SRH Hamburg team project.";
 
 export const Route = createFileRoute("/")({
   // zod 4 is a Standard Schema, so the router accepts it directly.
@@ -145,14 +145,13 @@ function Index() {
           <div className="ops-intro">
             <p className="ops-tag">University Project (SRH Hamburg) · Nov 2023 – Jan 2024</p>
             <h1 id="sim-title">Order process simulator</h1>
-            <p>Would checking every warehouse order save more staff time than it takes?</p>
+            <p>Follow fictional orders through six departments. Test staffing changes and see where work queues up.</p>
           </div>
-          <OrderCheck />
+          <Operations />
           <details className="ops-about">
             <summary>About the case study</summary>
             <p>Our student team mapped and redesigned a manufacturing order process in Camunda Modeler.
-              Rebuilt as an interactive demo in 2026 with Lovable and AI assistance. The simulator uses
-              fictional assumptions inspired by the Warehousing and Shipping notes. No business outcomes were measured.</p>
+              Rebuilt as an interactive demo in 2026 with Lovable and AI assistance. Both simulations use fictional assumptions. The order check draws on the Warehousing and Shipping notes. No business outcomes were measured.</p>
           </details>
         </section>
 
