@@ -1,10 +1,21 @@
 # TOP Company Process Analysis & Improvement
 
-Analysed the as-is customer-order process of a manufacturing case company, identified cross-functional bottlenecks and designed an improved to-be process in BPMN with Camunda Modeler.
+Would checking every warehouse order save staff time? Change the assumptions, compare monthly workloads, and download the scenario as CSV. Explore the original and redesigned customer-order diagrams below the calculator.
 
 **Live demo:** [Open TOP Company Process Analysis & Improvement](https://top-company-process-improvement.lovable.app)
 
 **Code:** [GitHub repository](https://github.com/harshpatil01/top-company-process-improvement)
+
+## Try the order check
+
+Rebuilt as an interactive demo in 2026. The simulator is an AI-assisted extension inspired by the Warehousing and Shipping notes. Its assumptions are fictional and independent of the original team analysis.
+
+At 1,000 orders per month, a 4% miss rate and 30 minutes per miss give 20 hours of rework. Preventing 75% of misses avoids 15 hours. Checking every order at 30 seconds costs 8.33 hours, leaving **6.67 staff hours saved** in this hypothetical month. Change the check to **54 seconds** to break even, then to **60 seconds** to see workload increase.
+
+- Current effort = monthly orders × miss rate × minutes per miss.
+- Proposed effort = remaining rework + time spent checking every order.
+- Break-even seconds per order = miss rate × prevention rate × minutes per miss × 60. Both rates are fractions.
+- Inputs stay in the browser. The CSV includes assumptions and signed results. Staff hours exclude setup, delay costs and elapsed delivery time.
 
 ## Case study
 
@@ -36,13 +47,13 @@ The demo is based on my project BPMN files and issue workbook, with the original
 
 One source discrepancy remains unresolved: the issue workbook records Engineering BOM preparation as **2 weeks**, while the presentation says **6 weeks**. The demo retains the workbook entry and displays the conflict. The source files do not establish which duration is correct.
 
-The presentation also states a **75% turnaround-time reduction**, but the available materials do not provide supporting calculations or measurement details. This figure is not treated as a verified result. The demo does not calculate process performance or claim verified improvement outcomes.
+The presentation also states a **75% turnaround-time reduction**, but the available materials do not provide supporting calculations or measurement details. This figure is not treated as a verified result. The BPMN comparison does not calculate process performance or claim verified improvement outcomes.
 
 ## Approach and limitations
 
 The interface places the two BPMN models beside the issue notes. Readers can compare the process diagrams and explore possible department-to-lane matches. Matching is based on department labels, so ambiguous cases need review against the original process context.
 
-This rebuild does not validate the process redesign, reconcile inconsistent source figures, or measure cycle time, productivity, or cost. Those require supporting evidence beyond the materials represented here.
+The diagram comparison does not validate the process redesign, reconcile inconsistent source figures, or measure cycle time, productivity, or cost. Those require supporting evidence beyond the materials represented here.
 
 ## What I learned
 
@@ -58,10 +69,18 @@ Requires Node.js and npm.
 
 ```bash
 npm install
+npm test
+npm run build
 npm run dev
 ```
 
 Open the local URL printed by Vite.
+
+## Simulator files
+
+- `src/lib/order-check.ts` defines input limits, workload estimates and CSV output.
+- `src/lib/order-check.test.ts` checks the calculations and invalid inputs.
+- `src/components/demo/order-check.tsx` contains the interactive comparison.
 
 ## Context and licence
 

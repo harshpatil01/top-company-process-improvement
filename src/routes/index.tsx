@@ -2,7 +2,8 @@ import { useMemo, useRef } from "react";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useQueries } from "@tanstack/react-query";
 import { z } from "zod";
-import { ArrowDown, Info } from "lucide-react";
+import { OrderCheck } from "@/components/demo/order-check";
+import { Info } from "lucide-react";
 
 import { DepartmentPicker } from "@/components/demo/department-picker";
 import { IssueNotes } from "@/components/demo/issue-notes";
@@ -27,7 +28,7 @@ const searchSchema = z.object({
 
 const TITLE = "TOP Company Process Analysis & Improvement";
 const DESCRIPTION =
-  "SRH Hamburg student team project, rebuilt in 2026: compare the as-is and final BPMN models of a customer-order process, with counts and lane changes read straight from the files.";
+  "Estimate whether a warehouse order check saves staff time and compare the original and revised BPMN models from an SRH Hamburg team project.";
 
 export const Route = createFileRoute("/")({
   // zod 4 is a Standard Schema, so the router accepts it directly.
@@ -45,36 +46,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const DEMONSTRATES = [
-  {
-    title: "Process mapping",
-    text: "An as-is BPMN model of how a customer order moved through sales, operations, logistics and administration, including the customer, supplier and transport partner.",
-  },
-  {
-    title: "Bottleneck identification",
-    text: "Twelve workbook notes, one per department, recording where work waited: lead times, inspections, staff absences and ERP handoffs.",
-  },
-  {
-    title: "BPMN-based redesign",
-    text: "A final BPMN model of the redesigned process, shown next to the as-is model so the two can be compared directly.",
-  },
-];
-
-const SKILLS = [
-  {
-    title: "BPMN 2.0 modelling",
-    text: "Pools, lanes, gateways, message flows and collapsed sub-processes, built in Camunda Modeler.",
-  },
-  {
-    title: "From notes to traceable issues",
-    text: "Structuring qualitative notes by department so each one can be traced back to the model.",
-  },
-  {
-    title: "Keeping claims to the evidence",
-    text: "Notes are linked to lanes only where the department labels agree; everything else is flagged for review.",
-  },
-];
 
 function Index() {
   const { q, match: rawMatch, issue: issueId } = Route.useSearch();
@@ -161,6 +132,7 @@ function Index() {
           </span>
           <ul className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             {[
+              ["#simulator", "Simulator"],
               ["#changes", "At a glance"],
               ["#compare", "Diagrams"],
               ["#issues", "Issue notes"],
@@ -180,104 +152,27 @@ function Index() {
       </div>
 
       <header className="border-b bg-card">
-        <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-12 sm:px-6 lg:px-10 lg:pt-14 lg:pb-16">
-          <p className="max-w-4xl text-sm leading-relaxed text-muted-foreground">
-            <span className="font-medium text-primary">University project (SRH Hamburg)</span>, Nov
-            2023 – Jan 2024 · student team project · rebuilt as an interactive demo in 2026 with
-            Lovable and AI assistance
+        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
+          <p className="text-sm font-medium text-primary">University Project (SRH Hamburg) · Nov 2023 – Jan 2024</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink-strong sm:text-5xl">
+            Order process simulator
+          </h1>
+          <p className="mt-3 max-w-3xl leading-relaxed">
+            Test a warehouse handoff, then <a className="text-primary underline" href="#compare">compare the process diagrams</a> or{" "}
+            <a className="text-primary underline" href="#issues">explore 12 departmental issues</a>.
           </p>
-
-          <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
-            <div className="min-w-0">
-              <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-ink-strong sm:text-5xl">
-                TOP Company Process Analysis &amp; Improvement
-              </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/85">
-                Analysed the as-is customer-order process of a manufacturing case company, identified
-                cross-functional bottlenecks and designed an improved to-be process in BPMN with
-                Camunda Modeler.
-              </p>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/85">
-                <strong className="font-semibold text-ink-strong">Project question:</strong> How can
-                TOP Company improve its customer-order process by identifying cross-department
-                bottlenecks and redesigning the workflow to improve cycle time, productivity, cost,
-                and overall efficiency?
-              </p>
-              <p className="mt-4 max-w-2xl border-l-2 border-border pl-3 text-sm leading-relaxed text-muted-foreground">
-                <span className="font-medium text-foreground">Limitations:</span> a learning
-                project, not a business deployment. Every number on this page is counted from the
-                two BPMN files as drawn; no performance outcome is measured or verified.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href="#changes"
-                  className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-hidden"
-                >
-                  See what changed
-                  <ArrowDown className="size-4" aria-hidden />
-                </a>
-                <a
-                  href="#compare"
-                  className="inline-flex h-10 items-center rounded-md border border-input bg-card px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-hidden"
-                >
-                  Open the diagrams
-                </a>
-              </div>
-            </div>
-
-            <section
-              aria-labelledby="demonstrates-heading"
-              className="min-w-0 lg:border-l lg:pl-10"
-            >
-              <h2
-                id="demonstrates-heading"
-                className="font-sans text-sm font-semibold tracking-wide text-muted-foreground uppercase"
-              >
-                What the project demonstrates
-              </h2>
-              <ol className="mt-4 space-y-5">
-                {DEMONSTRATES.map((item, i) => (
-                  <li key={item.title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3">
-                    <span
-                      className="font-mono text-sm font-medium text-primary tabular-nums"
-                      aria-hidden
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h3 className="font-sans text-base font-semibold text-ink-strong">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {item.text}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </div>
-
-          <section aria-labelledby="skills-heading" className="mt-12 border-t pt-8">
-            <h2
-              id="skills-heading"
-              className="font-sans text-sm font-semibold tracking-wide text-muted-foreground uppercase"
-            >
-              Skills practised
-            </h2>
-            <ul className="mt-4 grid gap-6 sm:grid-cols-3">
-              {SKILLS.map((s) => (
-                <li key={s.title}>
-                  <h3 className="font-sans text-base font-semibold text-ink-strong">{s.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <details className="mt-3 max-w-3xl text-sm text-muted-foreground">
+            <summary className="cursor-pointer">About the project</summary>
+            <p className="mt-2">Our student team mapped and redesigned a manufacturing order process
+              in Camunda Modeler. Rebuilt as an interactive demo in 2026 with Lovable and AI assistance.
+              The calculator is a separate hypothetical exercise. No business outcomes were measured.</p>
+          </details>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] space-y-20 px-4 py-14 sm:px-6 lg:px-10 lg:py-20">
+      <main className="mx-auto max-w-[1440px] space-y-16 px-4 py-8 sm:px-6 lg:px-10">
+        <OrderCheck />
+
         <section id="changes" aria-labelledby="changes-heading" className="scroll-mt-4 space-y-6">
           <SectionHeading
             index="01"
@@ -406,7 +301,7 @@ function Index() {
             </a>{" "}
             ·{" "}
             <a
-              href="https://github.com/harshpatil01"
+              href="https://github.com/harshpatil01/top-company-process-improvement"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden"
