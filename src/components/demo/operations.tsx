@@ -1,0 +1,169 @@
+import { useEffect, useState } from "react";
+import { Activity, Pause, Play, RotateCcw } from "lucide-react";
+import { advance, baseStaff, durations, initial, names, SHIFT, startShift, waiting, workers } from "../../lib/live-shift";
+import { OrderCheck } from "./order-check";
+
+const modes = ["As-is", "To-be"];
+const order = (id: number) => "#" + String(id).padStart(3, "0");
+const percent = (n: number, total: number) => total ? Math.round(100 * n / total) + "%" : "—";
+
+export function Operations() {
+  const [live, setLive] = useState(true);
+  const [shift, setShift] = useState(startShift);
+  const [config, setConfig] = useState(initial);
+  const [running, setRunning] = useState(false);
+  const [speed, setSpeed] = useState(5);
+  const [mode, setMode] = useState(0);
+  const finished = shift.minute >= SHIFT;
+  const line = shift.lines[mode];
+  const queues = waiting(line, config);
+  const peak = Math.max(...queues);
+  const times = durations(config, mode === 1);
+
+  useEffect(() => {
+    if (!running || finished || !live) return;
+    const timer = window.setInterval(() => setShift((s) => advance(s, config, speed)), 1000);
+    return () => window.clearInterval(timer);
+  }, [running, finished, live, config, speed]);
+
+  function reset() {
+    setRunning(false);
+    setShift(startShift());
+    setConfig(initial);
+    setMode(0);
+    setSpeed(5);
+  }
+
+  return (
+    <>
+      <div className="sim-switch" role="group" aria-label="Simulation view">
+        <button aria-pressed={live} onClick={() => setLive(true)}>Live simulation</button>
+        <button aria-pressed={!live} onClick={() => { setRunning(false); setLive(false); }}>Order check</button>
+      </div>
+      <div hidden={!live} className="shift-view">
+        <div className="shift-clock">
+          <div className="shift-time">
+            <Activity size={20} aria-hidden />
+            <strong>{finished ? "Shift ended" : running ? "Running" : shift.minute ? "Paused" : "Ready"}</strong>
+            <span>{shift.minute} / {SHIFT} min</span>
+          </div>
+          <div className="shift-tools">
+            <button disabled={finished} className="shift-start" onClick={() => setRunning(!running)}>
+              {running && !finished ? <Pause size={15} /> : <Play size={15} />}
+              {finished ? "Finished" : running ? "Pause" : shift.minute ? "Resume" : "Start"}
+            </button>
+            <button disabled={finished} onClick={() => setShift((s) => advance(s, config, 30))}>+30 min</button>
+            <select aria-label="Simulated minutes per second" value={speed}
+              onChange={(e) => setSpeed(Number(e.target.value))}>
+              {[1, 5, 10].map((n) => <option key={n} value={n}>{n}×</option>)}
+            </select>
+            <button onClick={reset}><RotateCcw size={14} /> Reset</button>
+          </div>
+          <div className="shift-rail"><span style={{ width: shift.minute / SHIFT * 100 + "%" }} /></div>
+        </div>
+
+        <div className="shift-grid">
+          <section className="shift-board" aria-label="Order flow">
+            <div className="shift-row">
+              <h2>Order flow</h2>
+              <div role="group" aria-label="Process to inspect">
+                {modes.map((label, i) => <button key={label} aria-pressed={mode === i}
+                  onClick={() => setMode(i)}>{label}</button>)}
+              </div>
+            </div>
+            <p className="shift-note">{shift.arrivals} received · {shift.arrivals - line.completed} in process · {line.completed} shipped</p>
+            <div className="shift-list">
+              {names.map((name, i) => {
+                const station = line.stations[i];
+                const count = workers(config, i);
+                const busy = Math.min(count, station.jobs.length);
+                const hot = peak > 0 && queues[i] === peak;
+                return (
+                  <div className="shift-stage" key={name} data-hot={hot}>
+                    <div><strong>{name}</strong><small>{times[i]} min/order · {busy}/{count} busy</small></div>
+                    <div className="shift-jobs">
+                      {station.jobs.slice(0, 3).map((job, j) => (
+                        <span key={job.id} data-busy={j < busy}>{order(job.id)}</span>
+                      ))}
+                      {station.jobs.length > 3 && <small>+{station.jobs.length - 3}</small>}
+                      {!station.jobs.length && <small>Idle</small>}
+                    </div>
+                    <div><strong>{queues[i]} waiting</strong><small>{percent(station.busy, station.capacity)} utilised</small></div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="shift-hint">{peak ? "Longest queue · " + names.filter((_, i) => queues[i] === peak).join(", ")
+              : !shift.minute ? "Start the shift or jump ahead 30 minutes." : "No orders waiting for a worker."}</p>
+            <p className="shift-note">Latest shipments · {line.last.map(order).join("  ") || "None yet"}</p>
+          </section>
+
+          <fieldset className="shift-settings" disabled={finished}>
+            <legend className="sr-only">Shared shift conditions</legend>
+            <h2>Shift controls</h2>
+            <p className="shift-note">Changes affect both processes from the next minute.</p>
+            <label className="shift-demand">Orders per hour <strong>{config.demand}</strong>
+              <input type="range" min="0" max="30" value={config.demand}
+                onChange={(e) => setConfig({ ...config, demand: Number(e.target.value) })} />
+            </label>
+            <h3>Scheduled staff</h3>
+            {names.map((name, i) => {
+              const adjust = (delta: number) => setConfig({ ...config,
+                staff: config.staff.map((n, j) => j === i ? n + delta : n) });
+              return (
+                <div className="shift-row" key={name}>{name}
+                  <div>
+                    <button aria-label={"Remove worker from " + name} disabled={config.staff[i] <= 1}
+                      onClick={() => adjust(-1)}>−</button>
+                    <strong>{config.staff[i]}</strong>
+                    <button aria-label={"Add worker to " + name} disabled={config.staff[i] >= 5}
+                      onClick={() => adjust(1)}>+</button>
+                  </div>
+                </div>
+              );
+            })}
+            <h3>Interventions</h3>
+            {(["delay", "absent", "erp"] as const).map((key, i) => (
+              <label key={key}><input type="checkbox" checked={config[key]}
+                onChange={(e) => setConfig({ ...config, [key]: e.target.checked })} />
+                {["Supplier delay · Purchasing +8 min", "Production absence · 1 fewer worker",
+                  "ERP automation · Warehouse −3 min"][i]}</label>
+            ))}
+          </fieldset>
+        </div>
+
+        <section className="shift-summary" aria-label="Scenario comparison">
+          <h2>Same orders, two processes</h2>
+          <p>Engineering takes 8 minutes as-is and 5 minutes to-be. Both scenarios run together.</p>
+          <div className="shift-results">
+            {shift.lines.map((l, i) => (
+              <div key={i}>
+                <h3>{modes[i]}</h3>
+                <dl>
+                  <div><dt>Shipped</dt><dd>{l.completed}</dd></div>
+                  <div><dt>Mean lead time</dt><dd>{l.completed ? (l.elapsed / l.completed).toFixed(1) + " min" : "—"}</dd></div>
+                  <div><dt>Within 60 min</dt><dd>{percent(l.onTime, l.completed)}</dd></div>
+                  <div><dt>Labour cost</dt><dd>€{l.cost.toFixed(2)}</dd></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+          <p>Lead time and on-time share cover shipped orders only. Unfinished orders remain visible at shift end.</p>
+        </section>
+        <details className="lab-method">
+          <summary>Simulation rules and limitations</summary>
+          <p>This fictional six-stage model runs in one-minute steps. At 1×, one second advances one minute.
+            Orders arrive evenly, starting after the first demand interval. Teal order IDs occupy worker slots.
+            Each available worker handles one order at a time, oldest first. Staff reductions can pause jobs.
+            New processing times apply when a task starts. Utilisation divides busy worker-minutes by available
+            worker-minutes. The largest waiting queue flags a possible bottleneck, not a proven cause.</p>
+          <p>Available labour costs €30 per worker-hour, including idle time. Both runs share staffing costs.
+            Supplier delays tie up a buyer. Automation costs, materials and overtime are excluded.
+            These assumptions are independent of the BPMN diagrams. Switching to Order check pauses the shift.
+            Reset clears both runs and restores staffing of {baseStaff.join(", ")} in department order.</p>
+        </details>
+      </div>
+      <div hidden={live}><OrderCheck /></div>
+    </>
+  );
+}
