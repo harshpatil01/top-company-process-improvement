@@ -42,3 +42,4 @@ use the editor.
 - Store issue-level provenance caveats with the issue data and render them in both the notes and selection summary so source conflicts remain visible in either reading path.
 - Model comparison (counts, key changes, per-issue lane change) lives in `src/lib/model-comparison.ts` and uses only data parsed from the two BPMN files; lanes pair across models only when `findExactLaneMatches` finds one lane in each, tasks compare by exact name, otherwise "not mapped". Covered by `src/test/model-comparison.test.ts`. Why: no invented or inferred outcomes.
 - Top of page carries one context line and one limitations note; no repeated hedges elsewhere. Why: recruiters read for ~1 minute.
+- Visual style is a process-modelling tool: blueprint grid page background, cool blue-grey borders, Public Sans, 2–4px radii, no soft shadows (overrides at the end of `src/styles.css`).
