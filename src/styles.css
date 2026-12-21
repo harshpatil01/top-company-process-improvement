@@ -370,27 +370,87 @@
 }
 
 
-/* ---------------------------------------------------------------------------
- * Process-modelling tool look (Dec 2026 restyle): blueprint grid canvas,
- * cool blue-grey lines, square controls, no soft shadows.
- * ------------------------------------------------------------------------- */
+
+/* Order flow and scenario analysis */
 .ops {
-  background-color: var(--background);
-  background-image:
-    linear-gradient(oklch(0.55 0.05 240 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(0.55 0.05 240 / 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
+  --background: #f7f6f1; --foreground: #213746; --ink-strong: #152c3b;
+  --primary: #096960; --panel: #132f40; --border: #d7ddda;
+  --mint: #a4ead8; --ice: #c4d7df; --muted-foreground: #50636a;
+  font-variant-numeric: tabular-nums;
 }
-.ops-head { background: var(--card); }
-.ops-brand { letter-spacing: -0.02em; }
-.ops-brand span { border-radius: 3px; }
-.ops-code { border-radius: 3px; }
-.ops-intro h1 { letter-spacing: -0.03em; }
-.ops-tag { text-transform: uppercase; letter-spacing: 0.06em; }
-.lab-controls, .lab-output { border-radius: 4px; box-shadow: none; }
-.lab-presets { border-radius: 3px; border: 1px solid var(--border); }
-.lab-presets button, .lab-number { border-radius: 2px; }
-.lab-track { border-radius: 0; }
-.lab-export { border-radius: 3px; }
-.shift-clock, .shift-summary, .shift-board, .shift-settings { border-radius: 4px; }
-@media (max-width: 767px) { .lab-controls, .lab-output { border-radius: 4px; } }
+.ops-head { background: var(--panel); color: white; }
+.ops-brand span { background: transparent; border: 1px solid #51707c; }
+.ops-code { border-color: #54717e; }
+.ops-links a:hover { color: var(--mint); }
+.ops-code:hover { color: var(--panel); }
+.ops-tag { font-size: 11px; letter-spacing: .04em; }
+.ops-intro { padding: 26px 0 12px; }
+.ops-intro h1 { font: 500 clamp(32px,3.8vw,50px)/1.1 Georgia,serif; letter-spacing: -.04em; }
+.sim-switch { margin-bottom: 14px; font-size: 14px; }
+.shift-clock { background: white; border: 1px solid var(--border); padding: 12px 18px; gap: 10px; border-radius: 10px; }
+.shift-time, .shift-time span { color: var(--foreground); font-size: 15px; }
+.shift-time svg { color: var(--primary); }
+.shift-tools .shift-start { background: var(--primary); color: white; }
+.shift-rail { background: #e6eeeb; }
+.shift-rail span { background: var(--primary); height: 3px; }
+.flow-map { margin-top: 14px; padding: 20px; border: 1px solid var(--border); background: white; border-radius: 12px; }
+.flow-map .shift-row > div { gap: 4px; }
+.flow-stages {
+  display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 21px;
+  padding: 0; margin: 18px 0; list-style: none;
+}
+.flow-stages li { position: relative; }
+.flow-stages li > svg { position: absolute; top: 50%; left: calc(100% + 2px); color: #657f87; }
+.flow-stages button[aria-pressed] {
+  flex-direction: column; align-items: stretch; text-align: left; width: 100%; padding: 13px;
+  background: #fbfcfa; color: var(--foreground); gap: 5px; font-size: 13px; font-weight: 400;
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.flow-stages button[data-hot=true] { background: #fff3da; color: #794009; border-color: #d4ae6c; }
+.flow-stages button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--primary); }
+.flow-stages button[aria-pressed=false]:hover { border-color: var(--primary); }
+.flow-stages strong { font-weight: 600; font-size: clamp(14px,1.35vw,17px); }
+.flow-id { display: flex; justify-content: space-between; font: 12px/1.5 ui-monospace,monospace; }
+.flow-slots { display: flex; gap: 4px; margin: 7px 0 3px; }
+.flow-slots i { flex: 1; background: #dce5e3; height: 6px; border-radius: 2px; }
+.flow-slots i[data-filled=true] { background: var(--primary); }
+.flow-finding, .flow-inspect {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px;
+  font-size: 14px; padding: 12px 14px;
+}
+.flow-finding { color: #12554f; background: #eaf5f0; border-left: 3px solid var(--primary); }
+.flow-finding[data-warning=true] { background: #fff3da; border-color: #ba7318; color: #73410c; }
+.flow-inspect { justify-content: space-between; padding: 16px 0 0; color: var(--muted-foreground); }
+.flow-inspect h3 { font-weight: 600; }
+.shift-grid { align-items: start; gap: 14px; margin-block: 14px; }
+.shift-summary,.shift-settings { border-radius: 12px; }
+.flow-result { display: block; color: var(--mint); font-size: 17px; margin: 14px 0; }
+.shift-results dl { grid-template-columns: 1fr 1fr; }
+.shift-view :is(button,input,select):focus-visible { outline: 3px solid #34857e; outline-offset: 3px; }
+@keyframes slot-fill { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
+@keyframes order-arrival { from { transform: translateX(-6px); opacity: .4; } }
+@media (prefers-reduced-motion: no-preference) {
+  .flow-slots i[data-filled=true] { animation: slot-fill .65s ease-out; transform-origin: left; }
+  .shift-jobs span, .flow-stages b { animation: order-arrival .48s ease-out; }
+  .shift-rail span { transition: width .6s ease-out; }
+}
+@media (max-width: 1040px) {
+  .flow-stages { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 21px; }
+  .flow-stages li:nth-child(3) > svg { display: none; }
+}
+@media (max-width: 590px) {
+  .flow-map { padding: 14px; }
+  .flow-stages { grid-template-columns: 1fr; gap: 9px; }
+  .flow-stages li > svg { display: none; }
+  .flow-stages button[aria-pressed] {
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 3px 6px;
+    align-items: center; padding: 10px; font-size: 12px;
+  }
+  .flow-id { grid-area: 2/1; justify-content: start; gap: 5px; font-size: 11px; }
+  .flow-slots { grid-area: 2/2/3/4; margin: 0; }
+  .flow-stages strong { font-size: 13px; }
+  .flow-stages b { text-align: right; }
+  .shift-results dl { grid-template-columns: 1fr; }
+  .shift-tools { flex-wrap: wrap; }
+  .ops-links { font-size: 12px; }
+}
