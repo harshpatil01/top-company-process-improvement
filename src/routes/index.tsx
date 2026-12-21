@@ -128,9 +128,9 @@ function Index() {
             <span><Workflow size={21} aria-hidden /></span> TOP Company
           </a>
           <div className="ops-links">
-            <a href="#simulator">Simulator</a>
-            <a href="#changes">Overview</a>
-            <a href="#compare">Diagrams</a>
+            <a href="#simulator">Order flow</a>
+            <a href="#changes">Changes</a>
+            <a href="#compare">BPMN</a>
             <a href="#issues">Issues</a>
             <a href="#technical">Method</a>
           </div>
@@ -144,8 +144,8 @@ function Index() {
         <section id="simulator" aria-labelledby="sim-title">
           <div className="ops-intro">
             <p className="ops-tag">University Project (SRH Hamburg) · Nov 2023 – Jan 2024</p>
-            <h1 id="sim-title">Order process simulator</h1>
-            <p>Follow fictional orders through six departments. Test staffing changes and see where work queues up.</p>
+            <h1 id="sim-title">Where do orders wait?</h1>
+            <p>Run a fictional eight-hour shift. Compare two engineering workflows and test staffing changes across six departments.</p>
           </div>
           <Operations />
           <details className="ops-about">
