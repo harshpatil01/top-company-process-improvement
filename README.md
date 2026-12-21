@@ -4,7 +4,11 @@ Run a fictional eight-hour shift and see where orders wait. Compare two processe
 
 **Live demo:** [Open TOP Company Process Analysis & Improvement](https://top-company-process-improvement.lovable.app)
 
-**Code:** [GitHub repository](https://github.com/harshpatil01/top-company-process-improvement)
+University Project (SRH Hamburg) · November 2023–January 2024. Rebuilt as an interactive demo in 2026 using synthetic orders.
+
+**Does adding capacity in Engineering reduce the queue or move it to Purchasing?** Compare both workflows at the same simulated time and check the cost of the extra worker.
+
+[![TOP Company simulation showing four fictional orders waiting in Engineering](https://harshpatil01.github.io/harshpatil01/views/top.jpg)](https://top-company-process-improvement.lovable.app)
 
 ## Try the live simulation
 
