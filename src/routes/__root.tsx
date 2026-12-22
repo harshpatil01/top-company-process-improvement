@@ -85,14 +85,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "SRH Hamburg student team project: as-is and final BPMN models of a customer-order process, compared from the files.",
+          "SRH University student team project: as-is and final BPMN models of a customer-order process, compared from the files.",
       },
       { name: "author", content: "Harsh Patil" },
       { property: "og:title", content: "TOP Company Process Analysis & Improvement" },
       {
         property: "og:description",
         content:
-          "SRH Hamburg student team project: as-is and final BPMN models of a customer-order process, compared from the files.",
+          "SRH University student team project: as-is and final BPMN models of a customer-order process, compared from the files.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
