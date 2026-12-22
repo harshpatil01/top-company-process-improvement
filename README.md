@@ -4,7 +4,7 @@ Run a fictional eight-hour shift and see where orders wait. Compare two processe
 
 **Live demo:** [Open TOP Company Process Analysis & Improvement](https://top-company-process-improvement.lovable.app)
 
-University Project (SRH Hamburg) · November 2023–January 2024. Rebuilt as an interactive demo in 2026 using synthetic orders.
+University Project (SRH University) · November 2023–January 2024. Rebuilt as an interactive demo in 2026 using synthetic orders.
 
 **Does adding capacity in Engineering reduce the queue or move it to Purchasing?** Compare both workflows at the same simulated time and check the cost of the extra worker.
 
@@ -48,7 +48,7 @@ At 1,000 orders per month, a 4% miss rate and 30 minutes per miss give 20 hours 
 
 ## Case study
 
-**University Project (SRH Hamburg)** · Original project dates: November 2023–January 2024
+**University Project (SRH University)** · Original project dates: November 2023–January 2024
 
 The presentation frames the work as a business process analysis of TOP Company. It aims to identify opportunities to improve productivity, cost, cycle time, and overall efficiency in the order process.
 
@@ -117,6 +117,6 @@ Open the local URL printed by Vite.
 
 ## Context and licence
 
-Context: University Project (SRH Hamburg); interactive demo rebuilt in 2026 with Lovable and AI assistance. No employer code, employer data, course slides, or paid case-study files are included.
+Context: University Project (SRH University); interactive demo rebuilt in 2026 with Lovable and AI assistance. No employer code, employer data, course slides, or paid case-study files are included.
 
 MIT. See [LICENSE](LICENSE).

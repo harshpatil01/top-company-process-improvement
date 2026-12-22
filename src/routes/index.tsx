@@ -28,7 +28,7 @@ const searchSchema = z.object({
 
 const TITLE = "TOP Company Process Analysis & Improvement";
 const DESCRIPTION =
-  "Simulate order queues, test staffing changes and compare the original and revised BPMN models from an SRH Hamburg team project.";
+  "Simulate order queues, test staffing changes and compare the original and revised BPMN models from an SRH University team project.";
 
 export const Route = createFileRoute("/")({
   // zod 4 is a Standard Schema, so the router accepts it directly.
@@ -143,7 +143,7 @@ function Index() {
       <main className="ops-wrap">
         <section id="simulator" aria-labelledby="sim-title">
           <div className="ops-intro">
-            <p className="ops-tag">University Project (SRH Hamburg) · Nov 2023 – Jan 2024</p>
+            <p className="ops-tag">University Project (SRH University) · Nov 2023 – Jan 2024</p>
             <h1 id="sim-title">Where do orders wait?</h1>
             <p>Run a fictional eight-hour shift. Compare two engineering workflows and test staffing changes across six departments.</p>
           </div>
