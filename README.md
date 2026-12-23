@@ -1,4 +1,6 @@
-# TOP Company Process Analysis & Improvement
+# TOP Company
+
+**Business Process Analysis & Improvement**
 
 Run a fictional eight-hour shift and see where orders wait. Compare two processes under the same demand, test a warehouse check and explore the original and revised BPMN diagrams.
 

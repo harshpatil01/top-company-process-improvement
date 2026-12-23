@@ -26,7 +26,7 @@ const searchSchema = z.object({
   issue: z.string().default("").catch(""),
 });
 
-const TITLE = "TOP Company Process Analysis & Improvement";
+const TITLE = "TOP Company · Business Process Analysis & Improvement";
 const DESCRIPTION =
   "Simulate order queues, test staffing changes and compare the original and revised BPMN models from an SRH University team project.";
 
@@ -36,9 +36,10 @@ export const Route = createFileRoute("/")({
   search: { middlewares: [stripSearchParams(searchDefaults)] },
   head: () => ({
     meta: [
-      { title: `${TITLE} — interactive demo` },
+      { title: TITLE },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
+      { name: "twitter:title", content: "TOP Company" },
+      { property: "og:title", content: "TOP Company" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

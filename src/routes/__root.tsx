@@ -81,14 +81,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TOP Company Process Analysis & Improvement — interactive demo" },
+      { title: "TOP Company · Business Process Analysis & Improvement" },
       {
         name: "description",
         content:
           "SRH University student team project: as-is and final BPMN models of a customer-order process, compared from the files.",
       },
       { name: "author", content: "Harsh Patil" },
-      { property: "og:title", content: "TOP Company Process Analysis & Improvement" },
+      { name: "twitter:title", content: "TOP Company" },
+      { property: "og:title", content: "TOP Company" },
       {
         property: "og:description",
         content:
